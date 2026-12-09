@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from asambleasegura.adapters.api.conocimiento_bridge import reset_conocimiento_bridge
 from asambleasegura.adapters.fakes import motor
-from asambleasegura.adapters.fakes.llm import FakeLLM
-from asambleasegura.application.dto import HallazgoDTO, NivelRiesgo, Veredicto
+from asambleasegura.application.dto import ConsultaCmd, HallazgoDTO, NivelRiesgo, Veredicto
 from uuid import uuid4
 
 FEATURE = Path(__file__).resolve().parents[2] / "docs/specs/features/acta_impugnacion.feature"
@@ -125,12 +125,15 @@ def auditoria_versiones(ctx: dict, fecha: str, version: str) -> None:
 
 @given("la Ley 675 de 2001 cargada en la base de conocimiento")
 def kb_ley(ctx: dict) -> None:
-    ctx["llm"] = FakeLLM()
+    bridge = reset_conocimiento_bridge()
+    bridge.asegurar_ley_corpus()
+    ctx["bridge"] = bridge
 
 
 @given("una base de conocimiento que no contiene normas sobre intereses de mora")
 def kb_vacia(ctx: dict) -> None:
-    ctx["llm"] = FakeLLM()
+    # Contexto vacío (sin corpus): la consulta debe abstenerse.
+    ctx["bridge"] = reset_conocimiento_bridge()
 
 
 @when("se verifica el acta")
@@ -170,8 +173,12 @@ def emite_informe(ctx: dict) -> None:
 
 @when(parsers.parse('se pregunta "{pregunta}"'))
 def pregunta(ctx: dict, pregunta: str) -> None:
-    texto, citas, abstuvo = ctx["llm"].completar(pregunta)
-    ctx["respuesta"] = {"texto": texto, "citas": citas, "abstuvo": abstuvo}
+    resp = ctx["bridge"].consultar.ejecutar(ConsultaCmd(pregunta=pregunta))
+    ctx["respuesta"] = {
+        "texto": resp.respuesta,
+        "citas": resp.citas,
+        "abstuvo": resp.se_abstuvo,
+    }
 
 
 @then(parsers.parse('el resultado es "{estado}"'))

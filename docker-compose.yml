@@ -23,9 +23,12 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg://asamblea:asamblea@db:5432/asambleasegura
-      LLM_PROVIDER: fake
+      # Conocimiento en memoria por defecto (evita mezclar DSN SQLAlchemy con psycopg)
+      ASAMBLEA_LLM_PROVEEDOR: simulado
       USE_FAKE_USE_CASES: "true"
+      LLM_PROVIDER: fake
       LOG_LEVEL: INFO
+      TEST_DATABASE_URL: postgresql://asamblea:asamblea@db:5432/asambleasegura
     depends_on:
       db:
         condition: service_healthy

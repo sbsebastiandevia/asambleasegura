@@ -73,6 +73,7 @@ Registro de errores de IA detectados al cablear Docker, composition root, BDD y 
 | RH-03 | `tests/bdd/test_nfr_skip.py` | Intento de cargar `nfr.feature` con pytest-bdd | Sin step defs, la suite fallaba al recolectar | `pytest` collection | NFR se documentan/miden con k6; el test solo verifica que el feature exista y se omite |
 | RH-04 | `docker-compose.yml` | Servicio app + db pgvector | Sugerencia de secretos hardcodeados en README | Revisión de seguridad | Secretos solo en `.env` (gitignored); repo lleva `.env.example` sin claves reales |
 | RH-05 | BDD pasos compartidos | Step `el hallazgo cita "..."` duplicado entre features | Riesgo de colisión de step defs entre módulos BDD | Lectura de pytest-bdd docs + ejecución | Cada feature file tiene su propio módulo de steps; se evitaron `conftest` globales de steps |
+| RH-06 | `adapters/api/dependencies.py` + `conocimiento_bridge.py` | Composition root aún devolvía fakes en RF-02/RF-09 tras aterrizar el módulo de conocimiento | Desalineación: `USE_FAKE_USE_CASES` dejaba `NotImplementedError` fuera de fakes y el router de referencia no estaba montado | Diff vs `composicion_conocimiento` + checklist de integración | Bridge Protocol↔Contexto; getters RF-02/09 al conocimiento; fakes solo en motor; `ASAMBLEA_DATABASE_URL` separado de `DATABASE_URL` SQLAlchemy |
 
 ### Criterios transversales de revisión
 

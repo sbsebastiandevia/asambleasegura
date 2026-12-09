@@ -1,8 +1,7 @@
 """Composition root: cablea los puertos de aplicación.
 
-Por defecto usa fakes en memoria + FakeLLM para que el prototipo levante sin el
-motor de dominio ni el RAG reales. Cuando existan implementaciones reales,
-sustituir el bloque de ``_USE_CASES`` o fijar ``USE_FAKE_USE_CASES=false``.
+RF-02/RF-09 usan el módulo de conocimiento normativo (memoria + LLM simulado por
+defecto). Copropiedad, asamblea y auditoría siguen en fakes hasta el motor real.
 """
 
 from __future__ import annotations
@@ -18,6 +17,7 @@ from ...application.ports import (
     ResponderConsulta,
 )
 from ..fakes import FakeLLM, InMemoryStore, build_fake_use_cases
+from .conocimiento_bridge import get_conocimiento_bridge
 from .settings import get_settings
 
 _STORE = InMemoryStore()
@@ -30,6 +30,7 @@ def get_store() -> InMemoryStore:
 
 
 def get_llm() -> FakeLLM:
+    """FakeLLM del stack de motor (auditoría). El LLM de consultas es el del bridge."""
     return _LLM
 
 
@@ -40,21 +41,15 @@ def get_registrar_copropiedad() -> RegistrarCopropiedad:
 
 
 def get_cargar_reglamento() -> CargarReglamento:
-    if get_settings().use_fake_use_cases:
-        return _USE_CASES["cargar_reglamento"]
-    raise NotImplementedError("Caso de uso real no cableado.")
+    return get_conocimiento_bridge().cargar
 
 
 def get_listar_reglas() -> ListarReglas:
-    if get_settings().use_fake_use_cases:
-        return _USE_CASES["listar_reglas"]
-    raise NotImplementedError("Caso de uso real no cableado.")
+    return get_conocimiento_bridge().listar
 
 
 def get_confirmar_regla() -> ConfirmarRegla:
-    if get_settings().use_fake_use_cases:
-        return _USE_CASES["confirmar_regla"]
-    raise NotImplementedError("Caso de uso real no cableado.")
+    return get_conocimiento_bridge().confirmar
 
 
 def get_crear_asamblea() -> CrearAsamblea:
@@ -76,6 +71,6 @@ def get_obtener_informe_auditoria() -> ObtenerInformeAuditoria:
 
 
 def get_responder_consulta() -> ResponderConsulta:
-    if get_settings().use_fake_use_cases:
-        return _USE_CASES["responder_consulta"]
-    raise NotImplementedError("Caso de uso real no cableado.")
+    bridge = get_conocimiento_bridge()
+    bridge.asegurar_ley_corpus()
+    return bridge.consultar

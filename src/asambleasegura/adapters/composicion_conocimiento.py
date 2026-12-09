@@ -6,7 +6,8 @@ Variables (ninguna credencial se escribe en el repositorio; ver .env.example):
   GEMINI_MODEL             modelo (por defecto gemini-2.5-flash)
   ASAMBLEA_LLM_TIMEOUT_S   timeout duro por llamada (por defecto 7)
   ASAMBLEA_LLM_FALLOS_CIRCUITO, ASAMBLEA_LLM_ENFRIAMIENTO_S
-  DATABASE_URL             si existe, usa PostgreSQL + pgvector; si no, memoria
+  ASAMBLEA_DATABASE_URL    DSN psycopg (sin +psycopg); tiene prioridad sobre DATABASE_URL
+  DATABASE_URL             DSN psycopg opcional; se ignora si trae dialecto SQLAlchemy (+psycopg)
 """
 
 from __future__ import annotations
@@ -42,6 +43,20 @@ class Contexto:
     reglas_aplicables: ConsultarReglasAplicables
     llm: LLMConGuardiaPrivacidad
     eventos: EventosEnMemoria
+    reglas: object  # RepositorioReglas (memoria o Postgres)
+
+
+def _dsn_pgvector() -> str | None:
+    """DSN para psycopg. Prefiere ASAMBLEA_DATABASE_URL; ignora dialectos SQLAlchemy."""
+    preferido = os.getenv("ASAMBLEA_DATABASE_URL")
+    if preferido:
+        return preferido
+    raw = os.getenv("DATABASE_URL")
+    if not raw:
+        return None
+    if "+psycopg" in raw or "+asyncpg" in raw:
+        return None
+    return raw
 
 
 def construir_llm_base():
@@ -70,12 +85,13 @@ def construir_contexto(nombres_personales: list[str] | None = None, llm_base=Non
         ),
         guardia,
     )
-    if os.getenv("DATABASE_URL"):
+    dsn = _dsn_pgvector()
+    if dsn:
         import psycopg
 
         from asambleasegura.adapters.rag.repositorios_pgvector import PostgresConocimiento, PostgresReglas, aplicar_esquema
 
-        conexion = psycopg.connect(os.environ["DATABASE_URL"])
+        conexion = psycopg.connect(dsn)
         aplicar_esquema(conexion)
         repo, reglas = PostgresConocimiento(conexion), PostgresReglas(conexion)
     else:
@@ -90,6 +106,7 @@ def construir_contexto(nombres_personales: list[str] | None = None, llm_base=Non
         reglas_aplicables=ConsultarReglasAplicables(reglas),
         llm=llm,
         eventos=eventos,
+        reglas=reglas,
     )
 
 

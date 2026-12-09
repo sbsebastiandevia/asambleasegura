@@ -15,14 +15,29 @@ Pre-auditoría de validez y riesgo de impugnación de asambleas de copropiedad e
 
 ## Qué hay en el prototipo
 
-- API REST FastAPI (contratos de datos/API) con composition root cableado.
-- Motor determinista **fake** en memoria (quórum, mayorías, convocatoria, acta) para demo hasta fusionar el dominio real.
-- `FakeLLM` con degradación (NFR-06) hasta el adaptador real de LLM/RAG.
-- PostgreSQL 16 + pgvector en Docker (listo para RAG).
-- Pruebas: contratos API, integración, `pytest-bdd` sobre los `.feature` de E1, scripts k6.
-- Logging con `X-Request-ID` por petición.
+- API REST FastAPI con composition root **híbrido**:
+  - RF-02 / RF-09 → módulo de conocimiento normativo (LLM simulado + repos en memoria por defecto).
+  - Copropiedad / asamblea / auditoría → fakes hasta el motor de dominio.
+- Adaptadores LLM (`adapters/llm`) y RAG (`adapters/rag`) con degradación NFR-06.
+- PostgreSQL 16 + pgvector en Docker (API/Alembic + pruebas `-m postgres`).
+- Pruebas: contratos, integración, `tests/conocimiento_normativo`, `pytest-bdd`, scripts k6.
+- Skills E2: `auditoria-hexagonal`, `validacion-rag`.
+- Logging con `X-Request-ID`.
 
 Frontera de diseño: lo determinista (coeficientes, quórum, mayorías) **nunca** lo decide el LLM.
+
+## Variables de entorno (resumen)
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | SQLAlchemy / Alembic (`postgresql+psycopg://…`) |
+| `ASAMBLEA_DATABASE_URL` | Opcional. DSN psycopg del conocimiento (sin `+psycopg`). Si falta → memoria |
+| `TEST_DATABASE_URL` | Pruebas `pytest -m postgres` |
+| `ASAMBLEA_LLM_PROVEEDOR` | `simulado` \| `gemini` |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | Solo con proveedor Gemini |
+| `USE_FAKE_USE_CASES` | Fakes de copropiedad/asamblea/auditoría |
+
+Ver `.env.example`.
 
 ## Arranque desde cero
 
@@ -62,50 +77,65 @@ curl -s -X POST http://localhost:8000/copropiedades \
   -d '{"nombre":"Torre Demo","unidades":[{"identificador":"101","coeficiente":"60"},{"identificador":"102","coeficiente":"40"}]}'
 ```
 
-### 4. Pruebas locales (sin Docker de app)
+### 4. Pruebas locales
 
 ```bash
 python -m pip install -e ".[dev,db]"
-pytest
+pytest -m "not postgres and not gemini"
+pytest tests/conocimiento_normativo -m simulado
+# Con Postgres del compose:
+# TEST_DATABASE_URL=postgresql://asamblea:asamblea@localhost:5432/asambleasegura pytest -m postgres
+```
+
+Demo CLI del conocimiento:
+
+```bash
+PYTHONPATH=src python -m asambleasegura.adapters.cli_conocimiento demo
+# o: asamblea-normativa demo
 ```
 
 ### 5. Carga (k6)
 
-Con la API arriba:
-
 ```bash
 k6 run tests/load/nfr01_motor.js
 k6 run tests/load/nfr06_chaos_llm.js
+# NFR-03 requiere LLM real; no es gate de CI:
+# k6 run tests/load/nfr03_rag.js
 ```
 
 Ver `tests/load/README.md`.
 
-### 6. Skills de consistencia (E1)
+### 6. Skills
 
 ```bash
 python skills/rtm-auditoria/audit_rtm.py --check
 python skills/ddd-impacto-bdd/impact_scan.py "segunda convocatoria"
+python skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura
+PYTHONPATH=src python skills/validacion-rag/validar_rag.py
 ```
-
-Las ≥2 skills nuevas de arquitectura/programación van en `/skills`.
 
 ## Estructura relevante
 
 ```
 src/asambleasegura/
-  application/            # puertos y DTOs
+  domain/conocimiento_normativo/
+  ports/
+  application/            # puertos API + casos de conocimiento
   adapters/
-    api/                  # FastAPI, middleware, composition root
-    db/                   # modelos y migraciones
-    fakes/                # fakes temporales (motor + FakeLLM)
+    api/                  # FastAPI, bridge RF-02/09, composition root
+    llm/                  # Gemini, FakeLLM, resiliencia
+    rag/                  # embeddings, repos memoria/pgvector
+    fakes/                # motor + store (hasta dominio real)
+    composicion_conocimiento.py
+    cli_conocimiento.py
+corpus/
 tests/
-  bdd/                    # pytest-bdd ← docs/specs/features/*.feature
-  unit/                   # motor fake
-  load/                   # k6 NFR
-  test_api_contratos.py
-  test_api_integracion.py
-docs/specs/               # especificaciones E1 y diseño
-skills/                   # skills + revision-humana.md
+  bdd/
+  conocimiento_normativo/
+  load/
+skills/
+  auditoria-hexagonal/
+  validacion-rag/
 docker-compose.yml
 .env.example
 ```
@@ -120,9 +150,10 @@ docker-compose.yml
 ## Estado Entregable 2
 
 - [x] Docker Compose + `.env.example`
-- [x] Composition root + logs de correlación
-- [x] Pruebas (contratos, integración, BDD, k6)
-- [x] README de arranque
+- [x] Composition root híbrido + logs de correlación
+- [x] Conocimiento normativo cableado a RF-02/RF-09
+- [x] Skills E2 en CI (`auditoria-hexagonal`, `validacion-rag`)
+- [x] Pruebas (contratos, integración, conocimiento, BDD, k6)
 - [ ] Motor de dominio real
-- [ ] RAG/LLM real + 2 skills nuevas
+- [ ] Medición NFR-03 con proveedor LLM real
 - [ ] PDF final `grupo-5-e2.pdf` (≤ 20 págs.)

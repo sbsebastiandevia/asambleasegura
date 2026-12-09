@@ -53,11 +53,13 @@ def crear_app() -> FastAPI:
 
     @app.post("/ops/llm/caos", tags=["ops"], include_in_schema=False)
     def toggle_llm_caos(caido: bool = True) -> dict[str, bool]:
-        """Activa/desactiva FakeLLM caído para pruebas NFR-06 (solo fakes)."""
+        """Activa degradación NFR-06 en el LLM de conocimiento (y el fake del motor)."""
+        from .conocimiento_bridge import get_conocimiento_bridge
         from .dependencies import get_llm, get_store
 
         get_llm().caido = caido
         get_store().llm_caido = caido
+        get_conocimiento_bridge().set_llm_caos(caido)
         return {"llm_caido": caido}
 
     return app

@@ -2,7 +2,7 @@
 
 Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el dominio y las especificaciones. Cada entrada dice qué técnica usé, el prompt inicial, la respuesta, qué falló y cómo lo refiné.
 
-**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-19:** Juan David Gonzalez Munoz.
+**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz.
 
 ## 1. Herramientas y configuración
 
@@ -13,7 +13,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | Skill 1 | `skills/ddd-impacto-bdd/`: mide el impacto de un cambio de dominio en requisitos y escenarios |
 | Skill 2 | `skills/rtm-auditoria/`: audita la consistencia de la matriz de trazabilidad y la regenera |
 | IA (Ricardo, Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-12 a E-17 |
-| IA (Juan David, Entrega 2) | **Cursor (Grok).** Entradas E-18 y E-19 |
+| IA (Juan David, Entrega 2) | **Cursor (Grok).** Entradas E-18 a E-20 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 
@@ -189,6 +189,15 @@ Resumen de técnicas por entrada:
 - **Técnica:** *Role Prompting* — redactar secciones 1 (Equipo y responsabilidades) y 2 (Resumen del Sistema y Prototipo) para el PDF `grupo-5-e2.pdf`, con placeholders para secciones 3–6.
 - **Artefacto:** borrador local (no versionado en el repositorio).
 
+### E-20 · Integración del conocimiento normativo en la API
+- **Autor:** Juan David Gonzalez Munoz.
+- **Herramienta:** Cursor (Grok) bajo supervisión humana.
+- **Técnica:** *Constraint-Based Prompting* — cablear RF-02/RF-09 a `construir_contexto` sin montar el router de referencia, unificar env/CI/skills y dejar fakes solo donde falta el motor.
+- **Prompt (síntesis):** adaptar Protocolos/DTO de la API a los casos de uso de conocimiento; preferir `ASAMBLEA_DATABASE_URL`; actualizar BDD, CI con skills reales y README.
+- **Respuesta:** `conocimiento_bridge.py`, composition root híbrido, markers/`TEST_DATABASE_URL`, job postgres en CI, k6 NFR-03 documentado, entradas en `revision-humana.md`.
+- **Qué falló / riesgo:** choque de DSN SQLAlchemy vs psycopg y dos `FakeLLM` distintos; se aisló con env dedicada y bridge.
+- **Cómo lo refiné:** BDD RF-02/09 ejercitan el bridge; motor sigue en fakes.
+
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 
 | # | Qué pasó | Cómo lo detecté | Qué hice |
@@ -207,6 +216,7 @@ Resumen de técnicas por entrada:
 | 12 | La IA organizó el código en carpetas y con nombres distintos a los de la guía del equipo; al moverlo, se rompió la ruta del archivo de la base de datos | Comparar el código con la guía y correr las pruebas con PostgreSQL | Se reorganizó como pide la guía y se corrigió la ruta (R-12) |
 | 13 | El fake de fecha límite de impugnación devolvía día 28 | Escenario BDD RF-08 | Se corrigió el cálculo mes+2 conservando el día (`revision-humana.md` RH-01) |
 | 14 | pytest-bdd sin steps para NFR rompía la suite | Fallo de colección | NFR medidos con k6; test de presencia del feature |
+| 15 | `DATABASE_URL` SQLAlchemy rompía `psycopg.connect` del conocimiento | Revisión de Compose + `composicion_conocimiento` | `ASAMBLEA_DATABASE_URL` con prioridad; se ignora dialecto `+psycopg` |
 
 Las salidas reales están en `docs/specs/evidencia/`.
 

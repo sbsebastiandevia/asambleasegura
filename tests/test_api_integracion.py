@@ -99,7 +99,11 @@ def test_consulta_y_degradacion_llm(client: TestClient) -> None:
     assert ok.json()["citas"]
 
     client.post("/ops/llm/caos", params={"caido": True})
-    deg = client.post("/consultas", json={"pregunta": "cualquier cosa"})
+    # Pregunta que sí recupera fragmentos: así se invoca el LLM y degrada (NFR-06).
+    deg = client.post(
+        "/consultas",
+        json={"pregunta": "¿Con cuánta antelación se convoca la asamblea ordinaria?"},
+    )
     assert deg.status_code == 200
     assert deg.json()["degradada"] is True
 
