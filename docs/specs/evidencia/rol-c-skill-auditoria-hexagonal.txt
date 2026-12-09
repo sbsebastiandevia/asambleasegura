@@ -1,0 +1,53 @@
+# Evidencia real de skills/auditoria-hexagonal
+
+## Hallazgo durante el desarrollo de la skill (registrado en skills/revision-humana.md, R-06 y R-07)
+1. Primera versión: cada `from x import y` se reportaba dos veces (módulo x y x.y): 8 errores
+   para 5 violaciones plantadas. Corregido deduplicando por archivo, línea y regla.
+2. Tras renombrar infrastructure/ a adapters/ (convención de la guía del equipo), la auditoría
+   seguía diciendo "OK" pero ya NO clasificaba adapters/ como capa: una violación
+   application -> adapters habría pasado inadvertida. Corregido con alias de capas y con el
+   contador "en capas" en la salida. Se agregó al ejemplo una violación dominio -> adapters/llm.
+
+## Ejecuciones finales
+# 2026-12-09T01:57:43Z | Python 3.13.18
+$ python3 skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura
+Archivos analizados: 30 (en capas: 27) | Violaciones: 0 | Advertencias: 0
+RESULTADO: OK
+exit=0
+
+$ python3 skills/auditoria-hexagonal/audit_hexagonal.py skills/auditoria-hexagonal/ejemplos/violacion
+Archivos analizados: 12 (en capas: 10) | Violaciones: 6 | Advertencias: 0
+  ERROR H4 violacion/ctx/application/caso.py:2 -> httpx (la aplicación depende de una librería de E/S; use un puerto)
+  ERROR H2 violacion/ctx/application/caso.py:3 -> violacion.ctx.infrastructure.repo (la aplicación importa infraestructura)
+  ERROR H3 violacion/ctx/domain/regla.py:2 -> psycopg (el dominio depende de una librería externa)
+  ERROR H1 violacion/ctx/domain/regla.py:3 -> violacion.ctx.infrastructure.repo (el dominio importa infrastructure)
+  ERROR H5 violacion/ctx/domain/regla.py:4 -> violacion.otro.domain.modelo ('ctx' usa el interior de 'otro')
+  ERROR H1 violacion/ctx/domain/regla.py:5 -> violacion.ctx.adapters.llm (el dominio importa infrastructure)
+RESULTADO: FALLA
+exit=1
+
+# Violación plantada en una COPIA del código real (application/consultar_normativa.py importa adapters.config):
+Archivos analizados: 30 (en capas: 27) | Violaciones: 1 | Advertencias: 0
+  ERROR H2 asambleasegura/conocimiento_normativo/application/consultar_normativa.py:225 -> asambleasegura.conocimiento_normativo.adapters.config (la aplicación importa infraestructura)
+RESULTADO: FALLA
+exit=0
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+$ python3 skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura
+Archivos analizados: 31 (en capas: 30) | Violaciones: 0 | Advertencias: 0
+RESULTADO: OK
+$ python3 skills/auditoria-hexagonal/audit_hexagonal.py skills/auditoria-hexagonal/ejemplos/violacion
+Archivos analizados: 12 (en capas: 10) | Violaciones: 6 | Advertencias: 0
+  ERROR H4 violacion/ctx/application/caso.py:2 -> httpx (la aplicación depende de una librería de E/S; use un puerto)
+  ERROR H2 violacion/ctx/application/caso.py:3 -> violacion.ctx.infrastructure.repo (la aplicación importa infraestructura)
+  ERROR H3 violacion/ctx/domain/regla.py:2 -> psycopg (el dominio depende de una librería externa)
+  ERROR H1 violacion/ctx/domain/regla.py:3 -> violacion.ctx.infrastructure.repo (el dominio importa infrastructure)
+  ERROR H5 violacion/ctx/domain/regla.py:4 -> violacion.otro.domain.modelo ('ctx' usa el interior de 'otro')
+  ERROR H1 violacion/ctx/domain/regla.py:5 -> violacion.ctx.adapters.llm (el dominio importa infrastructure)
+RESULTADO: FALLA
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+Archivos analizados: 48 (en capas: 47) | Violaciones: 0 | Advertencias: 0
+RESULTADO: OK

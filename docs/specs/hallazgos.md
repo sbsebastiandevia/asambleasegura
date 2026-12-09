@@ -20,6 +20,13 @@
 | A-03 | Base del umbral cuando el reglamento exige un porcentaje (totales o representados) | Motor de mayorías | Abierta |
 | A-04 | Plazo de dos meses para impugnar | Cálculo del riesgo | Pendiente de verificar con fuente primaria |
 | A-05 | Regla "una unidad, un voto" (C-522 de 2002) | Votación en vivienda | Fuera del alcance de v0.1.0 |
+| A-06 | NFR-06 pide degradar en ≤ 2 s, pero NFR-03 admite hasta 8 s (P95) en una consulta normal: con un timeout de 7 s, la primera llamada que se cuelga degrada a los 7 s | Configuración del timeout del adaptador LLM (Rol C) | Resuelta para el prototipo: se mantienen 7 s y se documenta como limitación |
+| A-07 | ¿Basta con anonimizar nombres con tratamiento ("señora…") y los de la lista de propietarios, o hay que bloquear todo nombre propio? (NFR-08) | Un nombre suelto que no esté en la lista no se detecta | Aceptada para el prototipo como limitación conocida |
+| A-08 | Cuando la ley y el reglamento responden la misma pregunta (p. ej., 15 frente a 20 días de antelación), ¿la consulta RAG debe citar ambos? (RF-09) | Respuestas fundamentadas pero parciales | Abierta |
+| A-09 | El diagrama de arquitectura de la Entrega 1 conecta el motor directo con la base de datos y la aplicación directo con el LLM, sin puertos | Contradice la arquitectura hexagonal de la Entrega 2 y la skill `auditoria-hexagonal` | Abierta (a revisar por el Rol A) |
+| A-10 | Excepción del art. 45 para la extinción de la propiedad horizontal (mayoría superior al 70 %) | Hoy ninguna regla del reglamento puede confirmarse por encima del 70 % | Abierta (Rol A: tipo de decisión y base de cálculo en el motor) |
+| A-11 | El extracto de la Ley 675 omite incisos del art. 47 (valor probatorio y copias del acta) y el plazo para impugnar del art. 49 debe remitir al art. 382 del Código General del Proceso | Corpus del RAG y RF-08 | Pendiente de cotejo con la fuente oficial antes de agregar texto legal |
+| A-12 | El ADR-1 del informe del equipo propone embeddings de Gemini de 768 dimensiones; el prototipo del Rol C usa embeddings locales de 256 | Migración, ADR y evidencia deben coincidir | Abierta (decisión del equipo) |
 
 ## 3. Componentes difíciles de definir
 

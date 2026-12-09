@@ -1,0 +1,144 @@
+# Demo CLI con LLM SIMULADO (simulado:heuristico-local) — 2026-12-09T02:01:03Z. La confirmación del paso 3 la hace un revisor ficticio de la demo, NO es una revisión humana real.
+$ PYTHONPATH=src python3 -m asambleasegura.conocimiento_normativo.cli demo
+# Modelo: simulado:heuristico-local
+
+## 1. Extracción de reglas (RF-02)
+{"id": "7d541516caaed2dc", "estado": "pendiente de confirmación", "tipo": "convocatoria", "asunto": "La convocatoria a la asamblea ordinaria se enviará por corre", "umbral_porcentaje": null, "cita": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 20", "texto_citado": "La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario.", "observaciones": []}
+{"id": "7db79ca6b8f682f5", "estado": "pendiente de confirmación", "tipo": "umbral_mayoria", "asunto": "La aprobación del presupuesto anual de ingresos y gastos req", "umbral_porcentaje": 60.0, "cita": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 32", "texto_citado": "La aprobación del presupuesto anual de ingresos y gastos requerirá el voto favorable del sesenta por ciento (60 %) de los coeficientes de copropiedad.", "observaciones": []}
+{"id": "9fa43e22924a72ba", "estado": "pendiente de confirmación", "tipo": "umbral_mayoria", "asunto": "Las obras voluntarias que modifiquen fachadas requerirán el", "umbral_porcentaje": 80.0, "cita": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 35", "texto_citado": "Las obras voluntarias que modifiquen fachadas requerirán el voto favorable del ochenta por ciento (80 %) de los coeficientes de copropiedad.", "observaciones": ["El umbral supera el 70 %; según el art. 45 de la Ley 675 las mayorías superiores se entienden por no escritas. Requiere revisión humana."]}
+{"id": "4f2adf1edefb651a", "estado": "ambigua", "tipo": "umbral_mayoria", "asunto": "Las mejoras locativas de las zonas comunes se aprobarán con", "umbral_porcentaje": null, "cita": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 40", "texto_citado": "Las mejoras locativas de las zonas comunes se aprobarán con una mayoría suficiente de los asistentes.", "observaciones": []}
+{"id": "731aee3769d4fca9", "estado": "pendiente de confirmación", "tipo": "elegibilidad", "asunto": "No podrán ser elegidos miembros del consejo de administració", "umbral_porcentaje": null, "cita": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 44", "texto_citado": "No podrán ser elegidos miembros del consejo de administración los propietarios que se encuentren en mora en el pago de las expensas comunes a la fecha de la asamblea.", "observaciones": []}
+descartadas: []
+advertencias: ['art. 55: se omitieron 1 oración(es) con forma de instrucción']
+
+## 2. Antes de la confirmación humana: reglas aplicables al motor
+0 reglas
+
+## 3. Confirmación (DEMO: revisor ficticio, no es una revisión humana real)
+1 regla(s) aplicable(s); versión del conjunto: e578c5e413b234d8
+
+## 4. Consultas (RF-09)
+
+> ¿Con cuánta antelación se convoca la asamblea ordinaria?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": false,
+  "degradada": false,
+  "motivo": "",
+  "respuesta": "Según la fuente: La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario.",
+  "citas": [
+    {
+      "referencia": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 20",
+      "version": "2025-01",
+      "texto": "La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario."
+    }
+  ],
+  "advertencias": []
+}
+
+> ¿Qué tasa de interés de mora puede cobrar el conjunto?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": true,
+  "degradada": false,
+  "motivo": "sin fragmentos relevantes",
+  "respuesta": "No hay fundamento suficiente en los documentos cargados para responder esta consulta. No se entrega una respuesta para evitar afirmaciones sin respaldo.",
+  "citas": [],
+  "advertencias": []
+}
+
+Prompts enviados al proveedor: 8; bloqueados por privacidad: 0
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+$ PYTHONPATH=src python3 -m asambleasegura.adapters.cli_conocimiento demo
+
+## 2. Antes de la confirmación humana: reglas aplicables al motor
+0 reglas
+
+## 3. Confirmación (DEMO: revisor ficticio, no es una revisión humana real)
+1 regla(s) aplicable(s); versión del conjunto: acc85195c32448b3
+
+## 4. Consultas (RF-09)
+
+> ¿Con cuánta antelación se convoca la asamblea ordinaria?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": false,
+  "degradada": false,
+  "motivo": "",
+  "respuesta": "Según la fuente: La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario.",
+  "citas": [
+    {
+      "referencia": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 20",
+      "version": "2025-01",
+      "texto": "La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario."
+    }
+  ],
+  "advertencias": []
+}
+
+> ¿Qué tasa de interés de mora puede cobrar el conjunto?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": true,
+  "degradada": false,
+  "motivo": "sin fragmentos relevantes",
+  "respuesta": "No hay fundamento suficiente en los documentos cargados para responder esta consulta. No se entrega una respuesta para evitar afirmaciones sin respaldo.",
+  "citas": [],
+  "advertencias": []
+}
+
+Prompts enviados al proveedor: 8; bloqueados por privacidad: 0
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+
+## 2. Antes de la confirmación humana: reglas aplicables al motor
+0 reglas
+
+## 3. Confirmación (DEMO: revisor ficticio, no es una revisión humana real)
+1 regla(s) aplicable(s); versión del conjunto: d285cbf9381ada50
+
+## 4. Consultas (RF-09)
+
+> ¿Con cuánta antelación se convoca la asamblea ordinaria?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": false,
+  "degradada": false,
+  "motivo": "",
+  "respuesta": "Según la ley: La convocatoria la efectuará el administrador, con una antelación no inferior a quince (15) días calendario. Según el reglamento de la copropiedad: La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario.",
+  "citas": [
+    {
+      "referencia": "Ley 675 de 2001, art. 39",
+      "version": "senado-consulta-2026-12-08",
+      "texto": "La convocatoria la efectuará el administrador, con una antelación no inferior a quince (15) días calendario."
+    },
+    {
+      "referencia": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 20",
+      "version": "2025-01",
+      "texto": "La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario."
+    }
+  ],
+  "advertencias": []
+}
+
+> ¿Qué tasa de interés de mora puede cobrar el conjunto?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": true,
+  "degradada": false,
+  "motivo": "sin fragmentos relevantes",
+  "respuesta": "No hay fundamento suficiente en los documentos cargados para responder esta consulta. No se entrega una respuesta para evitar afirmaciones sin respaldo.",
+  "citas": [],
+  "advertencias": []
+}
+
+Prompts enviados al proveedor: 8; bloqueados por privacidad: 0
