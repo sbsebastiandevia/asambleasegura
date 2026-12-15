@@ -1,0 +1,41 @@
+sequenceDiagram
+    actor Cliente
+    participant API as API REST
+    participant Caso as Caso de uso (aplicación)
+    participant RAG as Adaptador RAG/LLM
+    participant DB as PostgreSQL
+    actor Revisor as Humano revisor
+
+    Note over Cliente,Revisor: Ninguna regla se aplica hasta ser confirmada por un humano.
+
+    Cliente->>API: POST /copropiedades/{id}/reglamento (sube reglamento)
+    API->>Caso: Procesar carga del reglamento
+    Caso->>RAG: Extraer reglas propias (cada una con su cita)
+    RAG-->>Caso: Reglas extraídas + citas
+    Caso->>DB: Guardar reglas (estado = pendiente)
+    DB-->>Caso: Reglas almacenadas
+    Caso-->>API: Reglas pendientes de revisión
+    API-->>Cliente: 201 Created (reglas en estado pendiente)
+
+    Revisor->>API: GET /copropiedades/{id}/reglas (listar reglas)
+    API->>Caso: Consultar reglas
+    Caso->>DB: Leer reglas de la copropiedad
+    DB-->>Caso: Lista de reglas (pendientes)
+    Caso-->>API: Lista de reglas
+    API-->>Revisor: 200 OK (reglas pendientes)
+
+    alt Revisor confirma
+        Revisor->>API: POST /reglas/{id}/confirmar
+        API->>Caso: Confirmar regla
+        Caso->>DB: Actualizar estado = confirmada
+        DB-->>Caso: Regla confirmada (aplicable)
+        Caso-->>API: Regla confirmada
+        API-->>Revisor: 200 OK (regla aplicable)
+    else Revisor rechaza
+        Revisor->>API: POST /reglas/{id}/confirmar (rechazar)
+        API->>Caso: Rechazar regla
+        Caso->>DB: Actualizar estado = rechazada
+        DB-->>Caso: Regla rechazada (no aplicable)
+        Caso-->>API: Regla rechazada
+        API-->>Revisor: 200 OK (regla no aplicable)
+    end

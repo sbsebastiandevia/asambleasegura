@@ -1,0 +1,1415 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "AsambleaSegura API",
+        "description": "Pre-auditoría de validez y riesgo de impugnación de asambleas de copropiedad (Ley 675 de 2001).",
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/copropiedades": {
+            "post": {
+                "tags": [
+                    "copropiedades"
+                ],
+                "summary": "Registrar copropiedad con unidades y coeficientes",
+                "description": "RF-01. La suma de coeficientes (100 % ± 0,01) se valida en el esquema de\nborde y, de forma autoritativa, en el caso de uso.",
+                "operationId": "registrar_copropiedad_copropiedades_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CopropiedadIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CopropiedadOut"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/copropiedades/{copropiedad_id}/reglamento": {
+            "post": {
+                "tags": [
+                    "copropiedades"
+                ],
+                "summary": "Cargar reglamento y disparar extracción de reglas",
+                "description": "RF-02. 202: la extracción de reglas (RAG) es asíncrona.",
+                "operationId": "cargar_reglamento_copropiedades__copropiedad_id__reglamento_post",
+                "parameters": [
+                    {
+                        "name": "copropiedad_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Copropiedad Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReglamentoIn"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReglamentoOut"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/copropiedades/{copropiedad_id}/reglas": {
+            "get": {
+                "tags": [
+                    "copropiedades"
+                ],
+                "summary": "Listar reglas extraídas (con su estado y cita)",
+                "description": "RF-02.",
+                "operationId": "listar_reglas_copropiedades__copropiedad_id__reglas_get",
+                "parameters": [
+                    {
+                        "name": "copropiedad_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Copropiedad Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ReglaOut"
+                                    },
+                                    "title": "Response Listar Reglas Copropiedades  Copropiedad Id  Reglas Get"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reglas/{regla_id}/confirmar": {
+            "post": {
+                "tags": [
+                    "reglas"
+                ],
+                "summary": "Humano confirma o rechaza una regla extraída",
+                "description": "RF-02. Humano en el circuito: una regla no se aplica hasta confirmarse.\n409 si ya estaba resuelta.",
+                "operationId": "confirmar_regla_reglas__regla_id__confirmar_post",
+                "parameters": [
+                    {
+                        "name": "regla_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Regla Id"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConfirmarReglaIn"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReglaOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/asambleas": {
+            "post": {
+                "tags": [
+                    "asambleas"
+                ],
+                "summary": "Crear asamblea con convocatoria, asistentes y votaciones",
+                "description": "RF-03..RF-05.",
+                "operationId": "crear_asamblea_asambleas_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AsambleaIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AsambleaOut"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/asambleas/{asamblea_id}/auditoria": {
+            "post": {
+                "tags": [
+                    "asambleas"
+                ],
+                "summary": "Ejecutar auditoría completa",
+                "description": "RF-03..RF-08. Devuelve el informe recién emitido; cada hallazgo con cita.",
+                "operationId": "ejecutar_auditoria_asambleas__asamblea_id__auditoria_post",
+                "parameters": [
+                    {
+                        "name": "asamblea_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Asamblea Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InformeAuditoriaOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auditorias/{auditoria_id}": {
+            "get": {
+                "tags": [
+                    "auditorias"
+                ],
+                "summary": "Informe con veredicto por decisión, riesgo y versiones",
+                "description": "RF-07/08/10. El contrato ``HallazgoOut.cita`` obliga a que cada hallazgo\nlleve su cita; e incluye riesgo y versiones de norma/reglamento/reglas.",
+                "operationId": "obtener_informe_auditorias__auditoria_id__get",
+                "parameters": [
+                    {
+                        "name": "auditoria_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Auditoria Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InformeAuditoriaOut"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/consultas": {
+            "post": {
+                "tags": [
+                    "consultas"
+                ],
+                "summary": "Consulta sobre ley/reglamento con citas",
+                "description": "RF-09. Responde con citas o se abstiene si no hay fundamento; puede venir\nen modo degradado si el LLM falla (NFR-06).",
+                "operationId": "responder_consulta_consultas_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConsultaIn"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaConsultaOut"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorOut"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ActaIn": {
+                "properties": {
+                    "fecha_publicacion": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Fecha Publicacion"
+                    },
+                    "contenido": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Contenido"
+                    },
+                    "firmas": {
+                        "anyOf": [
+                            {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Firmas"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "title": "ActaIn"
+            },
+            "AsambleaIn": {
+                "properties": {
+                    "copropiedad_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Copropiedad Id"
+                    },
+                    "tipo": {
+                        "$ref": "#/components/schemas/TipoAsamblea"
+                    },
+                    "modalidad": {
+                        "$ref": "#/components/schemas/ModalidadAsamblea"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Fecha"
+                    },
+                    "convocatoria": {
+                        "$ref": "#/components/schemas/ConvocatoriaIn"
+                    },
+                    "asistentes": {
+                        "items": {
+                            "$ref": "#/components/schemas/AsistenteIn"
+                        },
+                        "type": "array",
+                        "title": "Asistentes"
+                    },
+                    "votaciones": {
+                        "items": {
+                            "$ref": "#/components/schemas/VotacionIn"
+                        },
+                        "type": "array",
+                        "title": "Votaciones"
+                    },
+                    "acta": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ActaIn"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "copropiedad_id",
+                    "tipo",
+                    "modalidad",
+                    "fecha",
+                    "convocatoria"
+                ],
+                "title": "AsambleaIn"
+            },
+            "AsambleaOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "copropiedad_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Copropiedad Id"
+                    },
+                    "tipo": {
+                        "$ref": "#/components/schemas/TipoAsamblea"
+                    },
+                    "modalidad": {
+                        "$ref": "#/components/schemas/ModalidadAsamblea"
+                    },
+                    "total_votaciones": {
+                        "type": "integer",
+                        "title": "Total Votaciones"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "id",
+                    "copropiedad_id",
+                    "tipo",
+                    "modalidad",
+                    "total_votaciones"
+                ],
+                "title": "AsambleaOut"
+            },
+            "AsistenteIn": {
+                "properties": {
+                    "unidad_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Unidad Id"
+                    },
+                    "por_poder": {
+                        "type": "boolean",
+                        "title": "Por Poder",
+                        "default": false
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "unidad_id"
+                ],
+                "title": "AsistenteIn"
+            },
+            "CitaOut": {
+                "properties": {
+                    "fuente": {
+                        "type": "string",
+                        "title": "Fuente"
+                    },
+                    "referencia": {
+                        "type": "string",
+                        "title": "Referencia"
+                    },
+                    "fragmento": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Fragmento"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "fuente",
+                    "referencia"
+                ],
+                "title": "CitaOut"
+            },
+            "ConfirmarReglaIn": {
+                "properties": {
+                    "confirmada": {
+                        "type": "boolean",
+                        "title": "Confirmada",
+                        "description": "True confirma la regla; False la rechaza (humano en el circuito)."
+                    },
+                    "revisor": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 255
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Revisor"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "confirmada"
+                ],
+                "title": "ConfirmarReglaIn"
+            },
+            "ConsultaIn": {
+                "properties": {
+                    "pregunta": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Pregunta"
+                    },
+                    "copropiedad_id": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Copropiedad Id"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "pregunta"
+                ],
+                "title": "ConsultaIn"
+            },
+            "ConvocatoriaIn": {
+                "properties": {
+                    "fecha_envio": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Fecha Envio"
+                    },
+                    "orden_del_dia": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Orden Del Dia"
+                    },
+                    "segunda_convocatoria": {
+                        "type": "boolean",
+                        "title": "Segunda Convocatoria",
+                        "default": false
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "fecha_envio"
+                ],
+                "title": "ConvocatoriaIn"
+            },
+            "CopropiedadIn": {
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "title": "Nombre"
+                    },
+                    "unidades": {
+                        "items": {
+                            "$ref": "#/components/schemas/UnidadIn"
+                        },
+                        "type": "array",
+                        "minItems": 1,
+                        "title": "Unidades"
+                    },
+                    "propietarios": {
+                        "items": {
+                            "$ref": "#/components/schemas/PropietarioIn"
+                        },
+                        "type": "array",
+                        "title": "Propietarios"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "nombre",
+                    "unidades"
+                ],
+                "title": "CopropiedadIn"
+            },
+            "CopropiedadOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "title": "Nombre"
+                    },
+                    "total_unidades": {
+                        "type": "integer",
+                        "title": "Total Unidades"
+                    },
+                    "suma_coeficientes": {
+                        "type": "string",
+                        "title": "Suma Coeficientes"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "id",
+                    "nombre",
+                    "total_unidades",
+                    "suma_coeficientes"
+                ],
+                "title": "CopropiedadOut"
+            },
+            "ErrorOut": {
+                "properties": {
+                    "detail": {
+                        "type": "string",
+                        "title": "Detail"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "detail"
+                ],
+                "title": "ErrorOut",
+                "description": "Cuerpo de error uniforme para 400/404/409."
+            },
+            "EstadoRegla": {
+                "type": "string",
+                "enum": [
+                    "pendiente",
+                    "confirmada",
+                    "rechazada"
+                ],
+                "title": "EstadoRegla"
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "HallazgoOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "veredicto": {
+                        "$ref": "#/components/schemas/Veredicto"
+                    },
+                    "descripcion": {
+                        "type": "string",
+                        "title": "Descripcion"
+                    },
+                    "cita": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Cita",
+                        "description": "Cita normativa del hallazgo."
+                    },
+                    "votacion_id": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Votacion Id"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "id",
+                    "veredicto",
+                    "descripcion",
+                    "cita"
+                ],
+                "title": "HallazgoOut"
+            },
+            "InformeAuditoriaOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "asamblea_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Asamblea Id"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Fecha"
+                    },
+                    "riesgo": {
+                        "$ref": "#/components/schemas/NivelRiesgo"
+                    },
+                    "emitida": {
+                        "type": "boolean",
+                        "title": "Emitida"
+                    },
+                    "versiones": {
+                        "$ref": "#/components/schemas/VersionesNormaOut"
+                    },
+                    "veredictos_por_decision": {
+                        "items": {
+                            "$ref": "#/components/schemas/VeredictoDecisionOut"
+                        },
+                        "type": "array",
+                        "title": "Veredictos Por Decision"
+                    },
+                    "hallazgos_generales": {
+                        "items": {
+                            "$ref": "#/components/schemas/HallazgoOut"
+                        },
+                        "type": "array",
+                        "title": "Hallazgos Generales"
+                    },
+                    "fecha_limite_impugnacion": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Fecha Limite Impugnacion"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "id",
+                    "asamblea_id",
+                    "fecha",
+                    "riesgo",
+                    "emitida",
+                    "versiones",
+                    "veredictos_por_decision"
+                ],
+                "title": "InformeAuditoriaOut"
+            },
+            "ModalidadAsamblea": {
+                "type": "string",
+                "enum": [
+                    "presencial",
+                    "no_presencial",
+                    "mixta"
+                ],
+                "title": "ModalidadAsamblea"
+            },
+            "NivelRiesgo": {
+                "type": "string",
+                "enum": [
+                    "bajo",
+                    "medio",
+                    "alto"
+                ],
+                "title": "NivelRiesgo"
+            },
+            "PropietarioIn": {
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "minLength": 1,
+                        "title": "Nombre"
+                    },
+                    "direccion_notificacion": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 1000
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Direccion Notificacion"
+                    },
+                    "ref": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 64
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Ref",
+                        "description": "Referencia local del cliente para enlazar unidad ↔ propietario."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "nombre"
+                ],
+                "title": "PropietarioIn"
+            },
+            "ReglaOut": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "reglamento_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Reglamento Id"
+                    },
+                    "descripcion": {
+                        "type": "string",
+                        "title": "Descripcion"
+                    },
+                    "cita": {
+                        "type": "string",
+                        "title": "Cita",
+                        "description": "Cita normativa; toda regla extraída la lleva."
+                    },
+                    "estado": {
+                        "$ref": "#/components/schemas/EstadoRegla"
+                    },
+                    "umbral": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Umbral"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "id",
+                    "reglamento_id",
+                    "descripcion",
+                    "cita",
+                    "estado"
+                ],
+                "title": "ReglaOut"
+            },
+            "ReglamentoIn": {
+                "properties": {
+                    "contenido": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Contenido",
+                        "description": "Texto del reglamento o referencia al objeto almacenado."
+                    },
+                    "nombre_archivo": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 255
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Nombre Archivo"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "contenido"
+                ],
+                "title": "ReglamentoIn"
+            },
+            "ReglamentoOut": {
+                "properties": {
+                    "reglamento_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Reglamento Id"
+                    },
+                    "copropiedad_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Copropiedad Id"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "title": "Version"
+                    },
+                    "extraccion_en_curso": {
+                        "type": "boolean",
+                        "title": "Extraccion En Curso",
+                        "description": "True si la extracción de reglas por RAG quedó disparada."
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "reglamento_id",
+                    "copropiedad_id",
+                    "version",
+                    "extraccion_en_curso"
+                ],
+                "title": "ReglamentoOut"
+            },
+            "RespuestaConsultaOut": {
+                "properties": {
+                    "respuesta": {
+                        "type": "string",
+                        "title": "Respuesta"
+                    },
+                    "citas": {
+                        "items": {
+                            "$ref": "#/components/schemas/CitaOut"
+                        },
+                        "type": "array",
+                        "title": "Citas"
+                    },
+                    "se_abstuvo": {
+                        "type": "boolean",
+                        "title": "Se Abstuvo",
+                        "default": false
+                    },
+                    "degradada": {
+                        "type": "boolean",
+                        "title": "Degradada",
+                        "description": "True si el LLM falló y se respondió en modo degradado (NFR-06).",
+                        "default": false
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "respuesta"
+                ],
+                "title": "RespuestaConsultaOut"
+            },
+            "TipoAsamblea": {
+                "type": "string",
+                "enum": [
+                    "ordinaria",
+                    "extraordinaria"
+                ],
+                "title": "TipoAsamblea"
+            },
+            "UnidadIn": {
+                "properties": {
+                    "identificador": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 1,
+                        "title": "Identificador"
+                    },
+                    "coeficiente": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 100.0,
+                                "exclusiveMinimum": 0.0
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "title": "Coeficiente",
+                        "description": "Coeficiente de copropiedad en porcentaje (0 < x ≤ 100)."
+                    },
+                    "en_mora": {
+                        "type": "boolean",
+                        "title": "En Mora",
+                        "default": false
+                    },
+                    "propietario_ref": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 64
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Propietario Ref"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "identificador",
+                    "coeficiente"
+                ],
+                "title": "UnidadIn"
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    },
+                    "input": {
+                        "title": "Input"
+                    },
+                    "ctx": {
+                        "type": "object",
+                        "title": "Context"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            },
+            "Veredicto": {
+                "type": "string",
+                "enum": [
+                    "valida",
+                    "impugnable",
+                    "nula"
+                ],
+                "title": "Veredicto"
+            },
+            "VeredictoDecisionOut": {
+                "properties": {
+                    "votacion_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Votacion Id"
+                    },
+                    "decision": {
+                        "type": "string",
+                        "title": "Decision"
+                    },
+                    "veredicto": {
+                        "$ref": "#/components/schemas/Veredicto"
+                    },
+                    "hallazgos": {
+                        "items": {
+                            "$ref": "#/components/schemas/HallazgoOut"
+                        },
+                        "type": "array",
+                        "title": "Hallazgos"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "votacion_id",
+                    "decision",
+                    "veredicto",
+                    "hallazgos"
+                ],
+                "title": "VeredictoDecisionOut"
+            },
+            "VersionesNormaOut": {
+                "properties": {
+                    "version_ley": {
+                        "type": "string",
+                        "title": "Version Ley"
+                    },
+                    "version_reglamento": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Version Reglamento"
+                    },
+                    "version_reglas": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Version Reglas"
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "version_ley"
+                ],
+                "title": "VersionesNormaOut"
+            },
+            "VotacionIn": {
+                "properties": {
+                    "decision": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Decision"
+                    },
+                    "coeficientes_a_favor": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 100.0,
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "title": "Coeficientes A Favor"
+                    },
+                    "coeficientes_en_contra": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 100.0,
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "title": "Coeficientes En Contra",
+                        "default": "0"
+                    },
+                    "coeficientes_abstencion": {
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "maximum": 100.0,
+                                "minimum": 0.0
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ],
+                        "title": "Coeficientes Abstencion",
+                        "default": "0"
+                    },
+                    "requiere_mayoria_calificada": {
+                        "type": "boolean",
+                        "title": "Requiere Mayoria Calificada",
+                        "description": "True si la decisión está entre las del art. 46 (mayoría 70 %).",
+                        "default": false
+                    }
+                },
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                    "decision",
+                    "coeficientes_a_favor"
+                ],
+                "title": "VotacionIn"
+            }
+        }
+    }
+}

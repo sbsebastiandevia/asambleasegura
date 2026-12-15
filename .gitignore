@@ -2,3 +2,23 @@ __pycache__/
 *.pyc
 .DS_Store
 *.pdf
+
+# Entornos y artefactos de Python
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Secretos locales (usar .env.example)
+.env
+
+# Artefactos k6 / locales
+tests/load/results/
+
+# Borradores locales del PDF (no versionar)
+docs/entrega2/grupo-5-e2-borrador.*
+docs/entrega2/*.docx

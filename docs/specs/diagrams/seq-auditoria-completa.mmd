@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant API as API REST
+    participant UC as Caso de uso de auditoría
+    participant Motor as Motor determinista
+    participant DB as PostgreSQL
+
+    Cliente->>API: POST /asambleas/{id}/auditoria
+    API->>UC: Iniciar auditoría de la asamblea {id}
+
+    Note over UC,Motor: El motor es determinista, el LLM no interviene en esta decisión.
+
+    UC->>Motor: Ejecutar auditoría (RF-03 a RF-06)
+    Motor->>Motor: Auditar convocatoria (RF-03)
+    Motor->>Motor: Verificar quórum (RF-04)
+    Motor->>Motor: Verificar mayorías por decisión (RF-05)
+    Motor->>Motor: Verificar acta y forma de la reunión (RF-06)
+
+    Motor-->>UC: Veredicto por decisión (válida / impugnable / nula) y riesgo de impugnación, cada hallazgo con su cita (RF-07)
+    UC->>UC: Emitir informe de auditoría (RF-07)
+    UC->>UC: Registrar versiones de norma, reglamento y reglas (RF-08)
+
+    UC->>DB: Guardar informe de auditoría
+    DB-->>UC: Informe guardado (id de auditoría)
+    UC-->>API: Auditoría creada
+    API-->>Cliente: 201 Created (id de auditoría)
+
+    Cliente->>API: GET /auditorias/{id}
+    API->>UC: Recuperar informe de auditoría {id}
+    UC->>DB: Consultar informe por id
+    DB-->>UC: Informe de auditoría
+    UC-->>API: Informe de auditoría
+    API-->>Cliente: 200 OK (informe con veredicto, riesgo, citas y versiones)

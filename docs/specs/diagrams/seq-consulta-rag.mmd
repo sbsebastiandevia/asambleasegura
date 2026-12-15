@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant API as API REST
+    participant RAG as Adaptador RAG
+    participant LLM as Adaptador LLM
+    participant DB as PostgreSQL + pgvector
+
+    Note over Cliente,DB: RF-09 — Consulta sobre la ley y el reglamento
+
+    Cliente->>API: POST /consultas (pregunta)
+    API->>RAG: Recuperar fragmentos relevantes
+    RAG->>DB: Búsqueda por similitud (pgvector)
+    DB-->>RAG: Fragmentos más similares
+    RAG-->>API: Contexto recuperado
+
+    alt El adaptador LLM responde
+        API->>LLM: Redactar respuesta con el contexto
+        alt Fundamento suficiente
+            LLM-->>API: Respuesta con citas
+            API-->>Cliente: 200 OK (respuesta + citas)
+        else Fundamento insuficiente
+            LLM-->>API: Sin fundamento suficiente
+            API-->>Cliente: 200 OK (abstención: no hay base para responder)
+        end
+    else El adaptador LLM no responde (NFR-06)
+        Note over API,LLM: Tiempo de espera agotado
+        API-->>Cliente: 200 OK respuesta degradada en ≤ 2 s<br/>(servicio consultivo no disponible,<br/>los endpoints deterministas siguen funcionando al 100 %)
+    end

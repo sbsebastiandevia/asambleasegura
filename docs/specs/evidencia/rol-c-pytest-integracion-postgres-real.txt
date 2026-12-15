@@ -1,0 +1,35 @@
+# Ejecución REAL contra PostgreSQL 16.15 + pgvector 0.6.0 (instancia local efímera del entorno de desarrollo, no el docker-compose del equipo) — 2026-12-09T02:01:02Z
+$ TEST_DATABASE_URL=postgresql://... python3 -m pytest tests/conocimiento_normativo -v -m postgres
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 50%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [100%]
+======================= 2 passed, 64 deselected in 0.35s =======================
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+# REAL: PostgreSQL 16 + pgvector local (base de pruebas desechable).
+collecting ... collected 66 items / 64 deselected / 2 selected
+
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 50%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [100%]
+
+======================= 2 passed, 64 deselected in 0.35s =======================
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+# REAL: PostgreSQL 16 + pgvector local (base de pruebas desechable).
+collecting ... collected 83 items / 80 deselected / 3 selected
+
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 33%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [ 66%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_postgres_conserva_la_revision_al_reextraer_y_no_reescribe_versiones PASSED [100%]
+
+======================= 3 passed, 80 deselected in 0.50s =======================
+
+# ===== Re-ejecución 2026-12-09T03:15:11Z tras R-18 (PostgreSQL 16 + pgvector real) =====
+
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 25%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [ 50%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_postgres_conserva_la_revision_al_reextraer_y_no_reescribe_versiones PASSED [ 75%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_postgres_dos_cargas_simultaneas_de_la_misma_version_no_se_mezclan PASSED [100%]
+
+======================= 4 passed, 81 deselected in 0.57s =======================

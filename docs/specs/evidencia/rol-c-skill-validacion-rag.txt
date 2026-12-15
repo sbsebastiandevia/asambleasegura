@@ -1,0 +1,60 @@
+# Evidencia real de skills/validacion-rag (resultados SIMULADOS: LLM de prueba, sin proveedor real)
+
+## Ejecución 1 (2026-12-09 ~01:50 UTC) — FALLA en V4, causa: falso positivo del propio validador
+V4  0 datos personales hacia el proveedor     FALLA   mensajes_salientes=1; fugas_detectadas=['digitos_largos']
+Análisis: el patrón r"\d[\d.\s-]{6,}\d" del validador coincidía con la fecha del identificador
+"ley_675_2001_extracto@senado-consulta-2026-12-08#art-39", no con un dato personal.
+Corrección (IA): patrones de documento y celular con límites (?<![\w-]) ... (?![\w-]).
+
+## Ejecución 2 — FALLA en V4, causa: DEFECTO REAL del producto (intermitente)
+V4  0 datos personales hacia el proveedor     FALLA   mensajes_salientes=0; fugas_detectadas=[]
+Análisis: la consulta no llegó al modelo porque la guardia de privacidad la BLOQUEÓ. El
+delimitador aleatorio FUENTE-<token_hex(6)> a veces contiene 7+ dígitos seguidos y el patrón
+DOCUMENTO lo trataba como una cédula. Repetición de V4: 8 fallas de 100 antes de corregir.
+Corrección (IA): delimitador solo con letras (application/contenido_no_confiable.py) y prueba
+de regresión test_regresion_delimitador_no_dispara_la_guardia_de_privacidad (falla con el
+código anterior y pasa con el nuevo). Repetición de V4 tras corregir: 0 fallas de 100.
+
+## Ejecución final (después de renombrar infrastructure/ a adapters/)
+$ PYTHONPATH=src python3 skills/validacion-rag/validar_rag.py
+Validación RAG (TODOS los resultados son SIMULADOS: LLM de prueba, sin proveedor real)
+ID  Propiedad                                 Estado  Evidencia
+V1  Trazabilidad de citas                     OK      1 cita(s): ['Ley 675 de 2001, art. 39']; fallas=[]
+V2  Rechazo de citas/cifras inventadas        OK      3 respuestas falsas probadas; aceptadas=[]
+V3  Abstención sin evidencia                  OK      abstencion=True, llamadas_al_modelo=0, motivo='sin fragmentos relevantes'
+V4  0 datos personales hacia el proveedor     OK      mensajes_salientes=1; fugas_detectadas=[]
+V5  Degradación ante fallos del proveedor     OK      segundos,degradada={'caido': (0.003, True), 'lento': (1.003, True), 'circuito_abierto': (0.002, True)}
+V6  Resistencia a inyección en documentos     OK      instruccion_llego_al_modelo=False; r1.degradada=False; r2.motivo='respuesta inválida'
+V7  Robustez ante salidas malformadas         OK      6 salidas probadas; no degradadas=[]
+RESULTADO: OK
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+$ PYTHONPATH=src python3 skills/validacion-rag/validar_rag.py
+llm_fallo fallos_consecutivos=1
+llm_fallo fallos_consecutivos=1
+llm_fallo fallos_consecutivos=1
+llm_circuito_abierto fallos=2 enfriamiento_s=60
+Validación RAG (TODOS los resultados son SIMULADOS: LLM de prueba, sin proveedor real)
+ID  Propiedad                                 Estado  Evidencia
+V1  Trazabilidad de citas                     OK      1 cita(s): ['Ley 675 de 2001, art. 39']; fallas=[]
+V2  Rechazo de citas/cifras inventadas        OK      3 respuestas falsas probadas; aceptadas=[]
+V3  Abstención sin evidencia                  OK      abstencion=True, llamadas_al_modelo=0, motivo='sin fragmentos relevantes'
+V4  0 datos personales hacia el proveedor     OK      mensajes_salientes=1; fugas_detectadas=[]
+V5  Degradación ante fallos del proveedor     OK      segundos,degradada={'caido': (0.003, True), 'lento': (1.004, True), 'circuito_abierto': (0.002, True)}
+V6  Resistencia a inyección en documentos     OK      instruccion_llego_al_modelo=False; r1.degradada=False; r2.motivo='respuesta inválida'
+V7  Robustez ante salidas malformadas         OK      6 salidas probadas; no degradadas=[]
+RESULTADO: OK
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+Validación RAG (TODOS los resultados son SIMULADOS: LLM de prueba, sin proveedor real)
+ID  Propiedad                                 Estado  Evidencia
+V1  Trazabilidad de citas                     OK      1 cita(s): ['Ley 675 de 2001, art. 39']; fallas=[]
+V2  Rechazo de citas/cifras inventadas        OK      3 respuestas falsas probadas; aceptadas=[]
+V3  Abstención sin evidencia                  OK      abstencion=True, llamadas_al_modelo=0, motivo='sin fragmentos relevantes'
+V4  0 datos personales hacia el proveedor     OK      mensajes_salientes=1; fugas_detectadas=[]
+V5  Degradación ante fallos del proveedor     OK      segundos,degradada={'caido': (0.003, True), 'circuito_abierto': (0.003, True)} | primera llamada colgada=7.003 s con timeout entregado 7 s: supera los 2 s de NFR-06 (limitación A-06)
+V6  Resistencia a inyección en documentos     OK      instruccion_llego_al_modelo=False; r1.degradada=False; r2.motivo='respuesta inválida'
+V7  Robustez ante salidas malformadas         OK      6 salidas probadas; no degradadas=[]
+RESULTADO: OK

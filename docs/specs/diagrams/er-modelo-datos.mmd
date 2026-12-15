@@ -1,0 +1,124 @@
+erDiagram
+    COPROPIEDAD ||--o{ UNIDAD_PRIVADA : tiene
+    COPROPIEDAD ||--o{ PROPIETARIO : tiene
+    COPROPIEDAD ||--o{ REGLAMENTO_VERSIONADO : tiene
+    COPROPIEDAD ||--o{ ASAMBLEA : convoca
+    PROPIETARIO ||--o{ UNIDAD_PRIVADA : posee
+    REGLAMENTO_VERSIONADO ||--o{ REGLA_PROPIA : contiene
+    REGLAMENTO_VERSIONADO ||--o{ FRAGMENTO_NORMATIVO : indexa
+    ASAMBLEA ||--|| CONVOCATORIA : "se convoca con"
+    ASAMBLEA ||--o{ ASISTENTE : registra
+    ASAMBLEA ||--o{ VOTACION : somete
+    ASAMBLEA ||--o| ACTA : produce
+    UNIDAD_PRIVADA ||--o{ ASISTENTE : asiste_como
+    ASAMBLEA ||--o{ AUDITORIA_VALIDEZ : "es auditada en"
+    AUDITORIA_VALIDEZ ||--o{ HALLAZGO : reporta
+    VOTACION ||--o{ HALLAZGO : "es evaluada en"
+
+    COPROPIEDAD {
+        uuid id PK
+        string nombre
+        datetime creada_en
+    }
+
+    PROPIETARIO {
+        uuid id PK
+        uuid copropiedad_id FK
+        string nombre
+        text direccion_notificacion
+    }
+
+    UNIDAD_PRIVADA {
+        uuid id PK
+        uuid copropiedad_id FK
+        uuid propietario_id FK "nullable"
+        string identificador "uq(copropiedad_id, identificador)"
+        numeric coeficiente "0 < x <= 100 ; suma=100 +/-0.01 (trigger)"
+        boolean en_mora
+    }
+
+    REGLAMENTO_VERSIONADO {
+        uuid id PK
+        uuid copropiedad_id FK
+        int version "uq(copropiedad_id, version)"
+        datetime cargado_en
+    }
+
+    REGLA_PROPIA {
+        uuid id PK
+        uuid reglamento_id FK
+        text descripcion
+        numeric umbral "nullable ; 0 <= x <= 70"
+        text cita "NOT NULL ; no vacia"
+        enum estado "pendiente|confirmada|rechazada"
+    }
+
+    FRAGMENTO_NORMATIVO {
+        uuid id PK
+        uuid reglamento_id FK "nullable (fragmentos de ley)"
+        string fuente "ley|reglamento"
+        text cita
+        text contenido
+        vector embedding "Vector(1536) ; HNSW cosine"
+        jsonb metadatos
+    }
+
+    ASAMBLEA {
+        uuid id PK
+        uuid copropiedad_id FK
+        enum tipo "ordinaria|extraordinaria"
+        enum modalidad "presencial|no_presencial|mixta"
+        datetime fecha
+    }
+
+    CONVOCATORIA {
+        uuid id PK
+        uuid asamblea_id FK "uq (1:1)"
+        date fecha_envio
+        text orden_del_dia
+        boolean segunda_convocatoria
+    }
+
+    ASISTENTE {
+        uuid id PK
+        uuid asamblea_id FK
+        uuid unidad_id FK
+        boolean por_poder
+    }
+
+    VOTACION {
+        uuid id PK
+        uuid asamblea_id FK
+        text decision
+        numeric coeficientes_a_favor
+        numeric coeficientes_en_contra
+        numeric coeficientes_abstencion
+        boolean requiere_mayoria_calificada
+    }
+
+    ACTA {
+        uuid id PK
+        uuid asamblea_id FK "uq (0..1)"
+        date fecha_publicacion
+        jsonb firmas
+        text contenido
+    }
+
+    AUDITORIA_VALIDEZ {
+        uuid id PK
+        uuid asamblea_id FK
+        datetime fecha
+        string version_norma
+        enum riesgo "bajo|medio|alto"
+        enum estado "borrador|emitida (inmutable al emitir, trigger)"
+        datetime emitida_en "nullable"
+    }
+
+    HALLAZGO {
+        uuid id PK
+        uuid auditoria_id FK
+        uuid votacion_id FK "nullable"
+        enum veredicto "valida|impugnable|nula"
+        text descripcion
+        text cita "NOT NULL ; no vacia"
+    }

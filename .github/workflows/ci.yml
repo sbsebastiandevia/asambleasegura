@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [entregable-2, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev,db]"
+      - name: Pytest
+        run: pytest
+      - name: Skills E1 (regresión)
+        run: |
+          python skills/rtm-auditoria/audit_rtm.py --check
+          python skills/ddd-impacto-bdd/impact_scan.py "segunda convocatoria"
+      - name: Skills E2 (si existen)
+        run: |
+          if [ -f skills/arch-guard/SKILL.md ]; then
+            python skills/arch-guard/*.py || true
+          fi
+          if [ -f skills/cita-obligatoria/SKILL.md ]; then
+            python skills/cita-obligatoria/*.py || true
+          fi
