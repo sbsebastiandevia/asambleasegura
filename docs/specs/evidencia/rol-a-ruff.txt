@@ -1,0 +1,19 @@
+$ ruff check . --statistics 
+219	E501 	[ ] line-too-long
+ 34	I001 	[*] unsorted-imports
+ 32	UP037	[*] quoted-annotation
+  8	B008 	[ ] function-call-in-default-argument
+  8	F401 	[*] unused-import
+  8	UP035	[*] deprecated-import
+  4	B904 	[ ] raise-without-from-inside-except
+  4	E402 	[ ] module-import-not-at-top-of-file
+  4	UP017	[*] datetime-timezone-utc
+  2	B017 	[ ] assert-raises-exception
+  2	B905 	[*] zip-without-explicit-strict
+  1	UP038	[*] non-pep604-isinstance
+[*] fixable with `ruff check --fix`
+EXIT 1 
+ 
+$ ruff check src/asambleasegura/domain/auditoria src/asambleasegura/application/dto.py src/asambleasegura/adapters/fakes/motor.py tests/unit/test_dominio_auditoria.py 
+All checks passed!
+EXIT 0 

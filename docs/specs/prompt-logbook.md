@@ -228,6 +228,14 @@ Resumen de técnicas por entrada:
 - **Qué falló / riesgo:** el motor fake ignoraba el umbral propio del reglamento en decisiones ordinarias y no reportaba actas sin firmas (ver `revision-humana.md` RH-S1 y RH-S2). El módulo tenía 92 % de cobertura y aun así tenía esos defectos.
 - **Cómo lo refiné:** pruebas de regresión que fallaban antes de la corrección; comparación con el valor exacto en lugar del porcentaje redondeado; `audit_hexagonal.py` sin violaciones.
 
+### Entregable 3 · Suite de pruebas, cobertura y carga con k6 (Rol A)
+- **Herramienta:** Kiro (asistente de IA) bajo revisión humana, en un equipo Windows con Python 3.12 en `.venv` (uv) y k6 v2.4.0 portable (el instalador MSI se quedó esperando permisos). Docker no estaba disponible (virtualización apagada en BIOS), así que la API se levantó con `uvicorn` y `ASAMBLEA_LLM_PROVEEDOR=simulado`.
+- **Técnica:** *Verificación por ejecución* — cada cifra del informe sale de una corrida real guardada en `docs/specs/evidencia/` (`rol-a-*.txt`, `k6-*.txt/json`); lo que no se pudo medir queda como pendiente.
+- **Prompt (síntesis):** correr pytest (sin `postgres` ni `gemini`), ruff y mypy; corregir fallos con prueba de regresión; medir cobertura de dominio + aplicación; fijar versiones de calidad; correr los 5 scripts k6 y armar la tabla P95/P99 contra los umbrales; correr las auditorías hexagonal y RTM.
+- **Respuesta:** 160 pruebas pasan y 2 se omiten; los BDD de acta, mayorías y convocatoria pasan sin cambios. Cobertura total 81,50 % y de dominio + aplicación 96,46 %. Se fijaron `httpx`, `pytest` y `pytest-bdd` en `pyproject.toml` y se limpiaron los avisos de ruff de los archivos del motor. k6: nfr01, nfr03 y nfr04 pasan sus umbrales; nfr02 y nfr06 fallan.
+- **Qué falló / riesgo:** los scripts k6 no miden lo que dicen los NFR (RH-S4); nfr02 cuenta los 409 como fallos (RH-S5); nfr06 usa una pregunta sin fundamento y nunca llega al LLM (RH-S6). Los tiempos son de un LLM simulado y no sirven como evidencia de NFR-03.
+- **Cómo lo refiné:** se contaron los estados HTTP en el log de la API (1 × 201 y 300 × 409 en la auditoría) y se probó a mano el modo caos con una pregunta con fundamento (`degradada=true`). Los scripts no se cambiaron: los resultados originales quedan como evidencia y las correcciones quedan propuestas para decisión del grupo.
+
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 
 | # | Qué pasó | Cómo lo detecté | Qué hice |
@@ -249,9 +257,12 @@ Resumen de técnicas por entrada:
 | 15 | `DATABASE_URL` SQLAlchemy rompía `psycopg.connect` del conocimiento | Revisión de Compose + `composicion_conocimiento` | `ASAMBLEA_DATABASE_URL` con prioridad; se ignora dialecto `+psycopg` |
 | 16 | `sec-audit` omitía `ejemplos/` siempre → el ejemplo plantado “pasaba” | Criterio del SKILL.md (debe fallar) | Omitir `ejemplos/` solo fuera de esa raíz (RH-07) |
 | 17 | S2/S3 con 14 falsos positivos (pgvector parametrizado, Path, Alembic) | `sec_audit.py .` | Heurísticas acotadas + exclusión Alembic (RH-08) |
-| 18 | Golden Dataset: la IA proponía criterios de aceptación opinables ("el código es claro") | Revisión manual contra `evals/CONTRATO.md` | Cada criterio quedó con un `comando_de_verificacion` objetivo (20 tareas `T-01..T-20`, Rol B) |
-| 19 | LLM-judge: el primer prompt sugería `pyyaml` para leer el dataset | El proyecto no declara `pyyaml` (dependencia alucinada) | Lector mínimo `evals/_golden_io.py` solo con biblioteca estándar (Rol B) |
-| 20 | LLM-judge heurístico marcó FAIL dos tests BDD válidos | Calibración humano vs. juez (`evals/calibracion.py`): 84.6 % de acuerdo | Documentado como falso positivo del juez (RH-12): no ve asserts dentro de los steps de pytest-bdd (Rol B) |
+| 18 | Los scripts k6 de NFR-01 y NFR-04 miden `GET /health` y con menos carga o duración que el NFR | Lectura de los scripts al comparar con los umbrales | Resultados reportados como humo; escenario real pendiente (RH-S4) |
+| 19 | nfr02 marcó 99 % de fallos HTTP aunque el `check` pasó al 100 % | Conteo de estados en el log de la API: 300 respuestas 409 | Causa documentada; corrección del script propuesta, sin aplicar (RH-S5) |
+| 20 | nfr06 nunca obtuvo `degradada=true` (0 de 480) | Log sin llamadas al LLM + prueba manual con pregunta con fundamento | El sistema degrada bien; se propone cambiar la pregunta del script (RH-S6) |
+| 21 | Golden Dataset: la IA proponía criterios de aceptación opinables ("el código es claro") | Revisión manual contra `evals/CONTRATO.md` | Cada criterio quedó con un `comando_de_verificacion` objetivo (20 tareas `T-01..T-20`, Rol B) |
+| 22 | LLM-judge: el primer prompt sugería `pyyaml` para leer el dataset | El proyecto no declara `pyyaml` (dependencia alucinada) | Lector mínimo `evals/_golden_io.py` solo con biblioteca estándar (Rol B) |
+| 23 | LLM-judge heurístico marcó FAIL dos tests BDD válidos | Calibración humano vs. juez (`evals/calibracion.py`): 84.6 % de acuerdo | Documentado como falso positivo del juez (RH-12): no ve asserts dentro de los steps de pytest-bdd (Rol B) |
 
 Las salidas reales están en `docs/specs/evidencia/` y `evals/reports/`.
 

@@ -9,6 +9,15 @@ from datetime import date
 
 from ...application.dto import HallazgoDTO
 from ...domain import auditoria as _dom
+from ...domain.auditoria import (  # noqa: F401  (reexportados)
+    dias_calendario,
+    dias_habiles_entre,
+    estimar_riesgo,
+    fecha_limite_impugnacion,
+    fecha_segunda_convocatoria,
+    verificar_mayoria,
+    verificar_quorum,
+)
 from ...domain.auditoria.modelos import (  # noqa: F401  (reexportados)
     ANTELACION_MINIMA,
     CITA_ART_39,
@@ -27,15 +36,6 @@ from ...domain.auditoria.modelos import (  # noqa: F401  (reexportados)
     UMBRAL_QUORUM_PRIMERA,
     ResultadoMayoria,
     ResultadoQuorum,
-)
-from ...domain.auditoria import (  # noqa: F401  (reexportados)
-    dias_calendario,
-    dias_habiles_entre,
-    estimar_riesgo,
-    fecha_limite_impugnacion,
-    fecha_segunda_convocatoria,
-    verificar_mayoria,
-    verificar_quorum,
 )
 
 

@@ -35,13 +35,17 @@ def auditar_convocatoria(
                 Veredicto.valida, f"cumple antelación con {dias} días calendario", CITA_ART_39))
         else:
             hallazgos.append(nuevo_hallazgo(
-                Veredicto.impugnable, f"incumple antelación con {dias} días calendario", CITA_ART_39))
+                Veredicto.impugnable,
+                f"incumple antelación con {dias} días calendario",
+                CITA_ART_39))
     if tipo == "extraordinaria" and not (orden_del_dia and orden_del_dia.strip()):
         hallazgos.append(nuevo_hallazgo(
             Veredicto.impugnable, "incumple: convocatoria sin orden del día", CITA_ART_39_P1))
     if not incluye_morosos:
         hallazgos.append(nuevo_hallazgo(
-            Veredicto.impugnable, "incumple: falta relación de propietarios morosos", CITA_ART_39_P2))
+            Veredicto.impugnable,
+            "incumple: falta relación de propietarios morosos",
+            CITA_ART_39_P2))
     if not constancia_segunda:
         hallazgos.append(nuevo_hallazgo(
             Veredicto.impugnable, "incumple: sin constancia de segunda convocatoria", CITA_ART_41))

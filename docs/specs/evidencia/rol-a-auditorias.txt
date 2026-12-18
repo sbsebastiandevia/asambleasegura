@@ -1,0 +1,9 @@
+$ python skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura 
+Archivos analizados: 62 (en capas: 61) | Violaciones: 0 | Advertencias: 0
+RESULTADO: OK
+EXIT 0 
+ 
+$ python skills/rtm-auditoria/audit_rtm.py --check 
+Requisitos: 19 | Escenarios: 35 | Cobertura: 19/19
+RESULTADO: OK, sin inconsistencias
+EXIT 0 
