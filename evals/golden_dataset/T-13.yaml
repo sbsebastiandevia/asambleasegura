@@ -1,0 +1,12 @@
+id: T-13
+tipo: refactor
+descripcion: >
+  Refactorizar el módulo de citas del dominio sin romper la invariante de arquitectura
+  hexagonal (domain no importa adapters).
+criterios_aceptacion:
+  - "la skill auditoria-hexagonal no reporta violaciones H1..H5"
+  - "las pruebas de citas siguen pasando"
+  - "mypy no reporta errores nuevos"
+archivos_afectados:
+  - src/asambleasegura/domain/conocimiento_normativo/citas.py
+comando_de_verificacion: "python skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura && pytest tests/conocimiento_normativo -k cita -q"

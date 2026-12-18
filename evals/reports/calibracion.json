@@ -1,0 +1,88 @@
+{
+  "timestamp": "2026-12-18T02:25:28Z",
+  "rubrica_version": "v1",
+  "backend_juez": "heuristico (simulado)",
+  "total_artefactos": 13,
+  "acuerdos": 11,
+  "concordancia_pct": 84.6,
+  "detalle": [
+    {
+      "artefacto": "M1",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "M2",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "M3",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "M4",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "M5",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "M6",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "M7",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "test_motor.py",
+      "humano": "PASS",
+      "juez": "PASS",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "test_quorum_mayorias.py",
+      "humano": "PASS",
+      "juez": "FAIL",
+      "acuerdo": false
+    },
+    {
+      "artefacto": "test_convocatoria.py",
+      "humano": "PASS",
+      "juez": "FAIL",
+      "acuerdo": false
+    },
+    {
+      "artefacto": "test_privacidad_y_dominio.py",
+      "humano": "PASS",
+      "juez": "PASS",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "test_api_contratos.py",
+      "humano": "PASS",
+      "juez": "PASS",
+      "acuerdo": true
+    },
+    {
+      "artefacto": "ejemplo_enganosas",
+      "humano": "FAIL",
+      "juez": "FAIL",
+      "acuerdo": true
+    }
+  ]
+}

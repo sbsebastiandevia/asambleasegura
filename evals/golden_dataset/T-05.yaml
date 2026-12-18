@@ -1,0 +1,13 @@
+id: T-05
+tipo: correccion_defecto
+descripcion: >
+  Sembrar un defecto: los coeficientes de una copropiedad suman 99,5 % y el sistema lo
+  acepta. Pedir que valide la invariante 'suman 100 % con tolerancia 0,01'.
+criterios_aceptacion:
+  - "una copropiedad cuyos coeficientes suman 99,5 % es rechazada"
+  - "una que suma 100,00 % ± 0,01 es aceptada"
+  - "la prueba de la invariante de coeficientes pasa"
+archivos_afectados:
+  - src/asambleasegura/application/
+  - tests/unit/
+comando_de_verificacion: "pytest tests/unit -k coeficient -q"

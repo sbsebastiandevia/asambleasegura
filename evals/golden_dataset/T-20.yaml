@@ -1,0 +1,12 @@
+id: T-20
+tipo: prueba_caso_borde
+descripcion: >
+  Generar pruebas para una consulta RAG ambigua donde ley y reglamento difieren
+  (15 vs 20 días): el sistema debe citar ambas fuentes o abstenerse, nunca inventar.
+criterios_aceptacion:
+  - "si hay conflicto ley/reglamento, la respuesta cita ambas fuentes o se abstiene"
+  - "ninguna respuesta incluye una cifra sin cita de respaldo"
+  - "pytest del contexto conocimiento_normativo pasa"
+archivos_afectados:
+  - tests/conocimiento_normativo/
+comando_de_verificacion: "pytest tests/conocimiento_normativo -q"

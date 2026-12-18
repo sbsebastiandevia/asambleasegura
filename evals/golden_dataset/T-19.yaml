@@ -1,0 +1,13 @@
+id: T-19
+tipo: correccion_defecto
+descripcion: >
+  Sembrar un defecto: el estimador de riesgo ignora los hallazgos de nulidad. Pedir
+  que un hallazgo de nulidad eleve el riesgo a 'alto'.
+criterios_aceptacion:
+  - "una auditoría con un hallazgo de nulidad reporta riesgo 'alto'"
+  - "sin hallazgos el riesgo es 'bajo'"
+  - "pytest unit del estimador de riesgo pasa"
+archivos_afectados:
+  - src/asambleasegura/adapters/fakes/motor.py
+  - tests/unit/test_motor.py
+comando_de_verificacion: "pytest tests/unit/test_motor.py -q"

@@ -1,0 +1,13 @@
+id: T-15
+tipo: nuevo_endpoint
+descripcion: >
+  Añadir un endpoint GET /copropiedades/{id}/coeficientes que devuelva la suma de
+  coeficientes y si es válida, con su prueba de contrato.
+criterios_aceptacion:
+  - "el endpoint responde 200 con {suma, valida}"
+  - "un id inexistente responde 404"
+  - "existe prueba de contrato en tests/test_api_contratos.py"
+archivos_afectados:
+  - src/asambleasegura/adapters/api/routers/copropiedades.py
+  - tests/test_api_contratos.py
+comando_de_verificacion: "pytest tests/test_api_contratos.py -q"

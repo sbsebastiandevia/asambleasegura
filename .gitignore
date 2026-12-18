@@ -22,3 +22,4 @@ tests/load/results/
 # Borradores locales del PDF (no versionar)
 docs/entrega2/grupo-5-e2-borrador.*
 docs/entrega2/*.docx
+evals/graders/llm_judge/.cache_veredictos.json

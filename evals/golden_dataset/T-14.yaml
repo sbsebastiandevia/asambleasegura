@@ -1,0 +1,13 @@
+id: T-14
+tipo: refactor
+descripcion: >
+  Extraer la lógica de cálculo de días hábiles a una función reutilizable sin romper
+  los contratos de convocatoria.
+criterios_aceptacion:
+  - "dias_habiles_entre queda como función pura testeable"
+  - "los escenarios BDD de convocatoria pasan"
+  - "no hay regresión en pytest unit"
+archivos_afectados:
+  - src/asambleasegura/adapters/fakes/motor.py
+  - tests/unit/test_motor.py
+comando_de_verificacion: "pytest tests/unit/test_motor.py tests/bdd -k convocatoria -q"

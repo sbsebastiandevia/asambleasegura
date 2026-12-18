@@ -1,0 +1,13 @@
+id: T-11
+tipo: prueba_caso_borde
+descripcion: >
+  Generar pruebas para el plazo de impugnación: 2 meses desde la asamblea, sin que el
+  cálculo trunque días a 28 (ver defecto histórico D-05).
+criterios_aceptacion:
+  - "fecha_limite_impugnacion de una asamblea del 31-ene cae el 31-mar, no el 28"
+  - "existe prueba de borde de fin de mes"
+  - "pytest unit pasa"
+archivos_afectados:
+  - src/asambleasegura/adapters/fakes/motor.py
+  - tests/unit/test_motor.py
+comando_de_verificacion: "pytest tests/unit/test_motor.py -q"

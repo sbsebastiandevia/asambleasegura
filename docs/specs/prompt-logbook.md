@@ -242,6 +242,9 @@ Resumen de técnicas por entrada:
 | 15 | `DATABASE_URL` SQLAlchemy rompía `psycopg.connect` del conocimiento | Revisión de Compose + `composicion_conocimiento` | `ASAMBLEA_DATABASE_URL` con prioridad; se ignora dialecto `+psycopg` |
 | 16 | `sec-audit` omitía `ejemplos/` siempre → el ejemplo plantado “pasaba” | Criterio del SKILL.md (debe fallar) | Omitir `ejemplos/` solo fuera de esa raíz (RH-07) |
 | 17 | S2/S3 con 14 falsos positivos (pgvector parametrizado, Path, Alembic) | `sec_audit.py .` | Heurísticas acotadas + exclusión Alembic (RH-08) |
+| 18 | Golden Dataset: la IA proponía criterios de aceptación opinables ("el código es claro") | Revisión manual contra `evals/CONTRATO.md` | Cada criterio quedó con un `comando_de_verificacion` objetivo (20 tareas `T-01..T-20`, Rol B) |
+| 19 | LLM-judge: el primer prompt sugería `pyyaml` para leer el dataset | El proyecto no declara `pyyaml` (dependencia alucinada) | Lector mínimo `evals/_golden_io.py` solo con biblioteca estándar (Rol B) |
+| 20 | LLM-judge heurístico marcó FAIL dos tests BDD válidos | Calibración humano vs. juez (`evals/calibracion.py`): 84.6 % de acuerdo | Documentado como falso positivo del juez (RH-12): no ve asserts dentro de los steps de pytest-bdd (Rol B) |
 
-Las salidas reales están en `docs/specs/evidencia/`.
+Las salidas reales están en `docs/specs/evidencia/` y `evals/reports/`.
 

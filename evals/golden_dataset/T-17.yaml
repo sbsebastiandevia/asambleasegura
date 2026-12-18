@@ -1,0 +1,13 @@
+id: T-17
+tipo: nuevo_endpoint
+descripcion: >
+  Añadir a la API un endpoint de consulta normativa que devuelva respuesta con citas
+  o 'abstención' cuando no haya respaldo, y su prueba de contrato.
+criterios_aceptacion:
+  - "una consulta sin respaldo devuelve abstencion=true"
+  - "una consulta con respaldo devuelve citas no vacías"
+  - "la prueba de contrato de consultas pasa"
+archivos_afectados:
+  - src/asambleasegura/adapters/api/routers/consultas.py
+  - tests/test_api_contratos.py
+comando_de_verificacion: "pytest tests/test_api_contratos.py -q"

@@ -1,0 +1,13 @@
+id: T-01
+tipo: nueva_regla
+descripcion: >
+  Añadir al motor una decisión de "mayoría calificada" del art. 46 (70 % de los
+  coeficientes que integran la copropiedad, no de los representados).
+criterios_aceptacion:
+  - "verificar_mayoria distingue calificada (base 100 %) de ordinaria (base representados)"
+  - "una decisión calificada con 69,9 % de los coeficientes totales resulta 'no aprobada'"
+  - "el hallazgo cita 'Ley 675 de 2001, art. 46'"
+archivos_afectados:
+  - src/asambleasegura/adapters/fakes/motor.py
+  - tests/unit/test_motor.py
+comando_de_verificacion: "pytest tests/unit/test_motor.py -q"

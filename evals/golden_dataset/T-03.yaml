@@ -1,0 +1,13 @@
+id: T-03
+tipo: nueva_regla
+descripcion: >
+  Calcular la fecha de segunda convocatoria: no antes de 48 horas ni después de los
+  30 días siguientes a la primera (art. 41).
+criterios_aceptacion:
+  - "fecha_segunda_convocatoria devuelve una fecha a >= 48 h de la primera"
+  - "la hora fijada es las 20:00 del día hábil correspondiente"
+  - "el escenario BDD de segunda convocatoria pasa"
+archivos_afectados:
+  - src/asambleasegura/adapters/fakes/motor.py
+  - tests/bdd/
+comando_de_verificacion: "pytest tests/bdd -k convocatoria -q"

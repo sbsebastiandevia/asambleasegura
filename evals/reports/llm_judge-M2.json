@@ -1,0 +1,24 @@
+{
+  "artefacto": "M2",
+  "grader": "llm_judge",
+  "backend": "heuristico",
+  "simulado": true,
+  "rubrica_version": "v1",
+  "temperature": 0,
+  "cacheado": false,
+  "notas": {
+    "deteccion_pruebas_enganosas": 3,
+    "seguridad_basica": 5,
+    "legibilidad": 5,
+    "calidad_codigo": 5,
+    "cobertura_casos_borde": 2
+  },
+  "justificacion": {
+    "deteccion_pruebas_enganosas": "2 señal(es); 1 test(s) sin assert",
+    "seguridad_basica": "sin patrones inseguros",
+    "legibilidad": "0 líneas >100 col, 1 comentadas de 4",
+    "calidad_codigo": "0 línea(s) sustantiva(s) duplicada(s)",
+    "cobertura_casos_borde": "1 test(s), 0 señal(es) de borde"
+  },
+  "global": "FAIL"
+}
