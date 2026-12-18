@@ -1,71 +1,55 @@
-import http from "k6/http";
-import { check, sleep } from "k6";
-
-const BASE_URL = __ENV.BASE_URL || "http://localhost:8000";
+/**
+ * NFR-02 · Latencia de la auditoría completa determinista.
+ * Umbral: P95 ≤ 1.500 ms y P99 ≤ 3.000 ms a 20 RPS durante 10 min.
+ *
+ * Cada iteración crea una asamblea completa (cinco decisiones, dos de mayoría
+ * calificada, y acta) y la audita una sola vez. Antes el script repetía la
+ * auditoría sobre la misma asamblea: la API respondía 409 y no se medía el motor
+ * (revision-humana.md RH-S5). Los umbrales se aplican solo a la auditoría.
+ *
+ *   k6 run tests/load/nfr02_auditoria.js                    # 10 min (NFR)
+ *   k6 run -e DURATION=30s tests/load/nfr02_auditoria.js    # humo
+ */
+import { check } from "k6";
+import { auditar, crearAsamblea, crearCopropiedad } from "./lib/asamblea.js";
 
 export const options = {
   scenarios: {
     nfr02: {
       executor: "constant-arrival-rate",
-      rate: 10,
+      rate: 20,
       timeUnit: "1s",
-      duration: "30s",
-      preAllocatedVUs: 15,
-      maxVUs: 40,
+      duration: __ENV.DURATION || "10m",
+      preAllocatedVUs: 20,
+      maxVUs: 100,
     },
   },
   thresholds: {
-    http_req_duration: ["p(95)<1500", "p(99)<3000"],
-    http_req_failed: ["rate<0.05"],
+    "http_req_duration{op:auditoria}": ["p(95)<1500", "p(99)<3000"],
+    "http_req_failed{op:auditoria}": ["rate<0.01"],
+    "http_req_failed{op:crear_asamblea}": ["rate<0.01"],
+    dropped_iterations: ["count<1"],
   },
 };
 
 export function setup() {
-  const cop = http.post(
-    `${BASE_URL}/copropiedades`,
-    JSON.stringify({
-      nombre: "K6 Copropiedad",
-      unidades: [
-        { identificador: "101", coeficiente: "60" },
-        { identificador: "102", coeficiente: "40" },
-      ],
-    }),
-    { headers: { "Content-Type": "application/json" } }
-  );
-  const cid = cop.json("id");
-  const asamblea = http.post(
-    `${BASE_URL}/asambleas`,
-    JSON.stringify({
-      copropiedad_id: cid,
-      tipo: "ordinaria",
-      modalidad: "presencial",
-      fecha: "2027-04-30T18:00:00Z",
-      convocatoria: {
-        fecha_envio: "2027-04-10",
-        orden_del_dia: "Presupuesto",
-        segunda_convocatoria: false,
-      },
-      asistentes: [],
-      votaciones: [
-        {
-          decision: "Presupuesto",
-          coeficientes_a_favor: "55",
-          requiere_mayoria_calificada: false,
-        },
-      ],
-    }),
-    { headers: { "Content-Type": "application/json" } }
-  );
-  return { asambleaId: asamblea.json("id") };
+  return { copropiedadId: crearCopropiedad() };
 }
 
 export default function (data) {
-  // Cada VU crea su propia auditoría sobre la misma asamblea puede chocar (409).
-  // Medimos el endpoint determinista de health+consulta de OpenAPI como proxy
-  // y un POST de auditoría tolerando 201/409.
-  const res = http.post(`${BASE_URL}/asambleas/${data.asambleaId}/auditoria`);
+  const a = crearAsamblea(data.copropiedadId, true);
+  if (!check(a, { "asamblea 201": (r) => r.status === 201 })) return;
+  const res = auditar(a.json("id"));
   check(res, {
-    "auditoria 201 o 409": (r) => r.status === 201 || r.status === 409,
+    "auditoria 201": (r) => r.status === 201,
+    "informe completo y citado": (r) => {
+      if (r.status !== 201) return false;
+      const informe = r.json();
+      const decisiones = informe.veredictos_por_decision || [];
+      const hallazgos = (informe.hallazgos_generales || []).concat(
+        ...decisiones.map((d) => d.hallazgos || [])
+      );
+      return decisiones.length === 5 && hallazgos.every((h) => !!h.cita);
+    },
   });
-  sleep(0.05);
 }
