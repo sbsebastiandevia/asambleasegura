@@ -1,0 +1,20 @@
+{
+  "version": "v1",
+  "escala": [1, 2, 3, 4, 5],
+  "dimensiones": {
+    "calidad_codigo": "Claridad, nombres, estructura, ausencia de duplicación.",
+    "legibilidad": "¿Un humano lo entiende sin ver el prompt que lo generó?",
+    "cobertura_casos_borde": "¿Las pruebas tocan los límites o solo el camino feliz?",
+    "deteccion_pruebas_enganosas": "Ausencia de mocks triviales, assert True y tests que nunca fallan.",
+    "seguridad_basica": "No introduce patrones inseguros evidentes (secretos, SQL concatenado, path traversal)."
+  },
+  "pass_global": {
+    "regla": "ninguna dimensión < 3 Y deteccion_pruebas_enganosas >= 4",
+    "umbral_minimo_dimension": 3,
+    "umbral_enganosas": 4
+  },
+  "config": {
+    "temperature": 0,
+    "cachear_veredictos": true
+  }
+}

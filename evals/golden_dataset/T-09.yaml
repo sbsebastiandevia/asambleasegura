@@ -1,0 +1,12 @@
+id: T-09
+tipo: prueba_caso_borde
+descripcion: >
+  Generar pruebas para el umbral exacto del 70 % de mayoría calificada (art. 46):
+  69,99 % no aprueba, 70,00 % sí.
+criterios_aceptacion:
+  - "prueba con 69,99 % de coeficientes totales -> 'no aprobada'"
+  - "prueba con 70,00 % -> 'aprobada'"
+  - "pytest unit pasa"
+archivos_afectados:
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

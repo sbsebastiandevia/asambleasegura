@@ -1,0 +1,13 @@
+id: T-02
+tipo: nueva_regla
+descripcion: >
+  Verificar el quórum de segunda convocatoria: sesiona con cualquier porcentaje de
+  coeficientes siempre que haya un número plural de propietarios (art. 41).
+criterios_aceptacion:
+  - "una segunda convocatoria con 18 % y 12 propietarios resulta 'válido'"
+  - "una segunda convocatoria con un solo propietario resulta 'insuficiente'"
+  - "el hallazgo cita 'Ley 675 de 2001, art. 41'"
+archivos_afectados:
+  - src/asambleasegura/domain/auditoria/quorum_mayorias.py
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

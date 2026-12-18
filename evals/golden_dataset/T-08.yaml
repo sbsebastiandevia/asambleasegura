@@ -1,0 +1,12 @@
+id: T-08
+tipo: prueba_caso_borde
+descripcion: >
+  Generar pruebas para el empate en una votación (50 % a favor exacto en base
+  representados): la mayoría ordinaria exige 'mitad más uno', así que no se aprueba.
+criterios_aceptacion:
+  - "un empate exacto 50/50 en base representados resulta 'no aprobada'"
+  - "50 % + 1 coeficiente sí resulta 'aprobada'"
+  - "pytest unit del motor pasa"
+archivos_afectados:
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

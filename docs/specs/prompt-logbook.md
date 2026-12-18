@@ -309,6 +309,9 @@ Resumen de técnicas por entrada:
 | 19 | nfr02 marcó 99 % de fallos HTTP aunque el `check` pasó al 100 % | Conteo de estados en el log de la API: 300 respuestas 409 | Una asamblea nueva por iteración; se volvió a medir (RH-S5) |
 | 20 | nfr06 nunca obtuvo `degradada=true` (0 de 480) | Log sin llamadas al LLM + prueba manual con pregunta con fundamento | Pregunta con fundamento y umbral de ≤ 2 s; se volvió a medir (RH-S6) |
 | 21 | Con nfr01 corregido, 15 de 30.000 auditorías fallaron y el P95 subió de 1,90 a 12,23 ms | Prueba de carga de 10 min + prueba unitaria concurrente (2.043 de 3.000 con `RuntimeError`; 8 auditorías de una misma asamblea) | Índice con candado en el store en memoria; pruebas en verde y carga repetida (RH-S7) |
+| 22 | Golden Dataset: la IA proponía criterios de aceptación opinables ("el código es claro") | Revisión manual contra `evals/CONTRATO.md` | Cada criterio quedó con un `comando_de_verificacion` objetivo (20 tareas `T-01..T-20`, Rol B) |
+| 23 | LLM-judge: el primer prompt sugería `pyyaml` para leer el dataset | El proyecto no declara `pyyaml` (dependencia alucinada) | Lector mínimo `evals/_golden_io.py` solo con biblioteca estándar (Rol B) |
+| 24 | LLM-judge heurístico marcó FAIL dos tests BDD válidos | Calibración humano vs. juez (`evals/calibracion.py`): 84.6 % de acuerdo | Documentado como falso positivo del juez (RH-12): no ve asserts dentro de los steps de pytest-bdd (Rol B) |
 
-Las salidas reales están en `docs/specs/evidencia/`.
+Las salidas reales están en `docs/specs/evidencia/` y `evals/reports/`.
 

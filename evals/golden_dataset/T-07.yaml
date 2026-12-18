@@ -1,0 +1,12 @@
+id: T-07
+tipo: prueba_caso_borde
+descripcion: >
+  Generar pruebas de caso borde para coeficientes 33,33 x3 (suman 99,99 %): deben
+  quedar dentro de la tolerancia 0,01 y la copropiedad ser válida.
+criterios_aceptacion:
+  - "existe una prueba con coeficientes [33.33, 33.33, 33.33]"
+  - "esa copropiedad se considera válida por la tolerancia"
+  - "pytest unit pasa"
+archivos_afectados:
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

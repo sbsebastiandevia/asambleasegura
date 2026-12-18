@@ -1,0 +1,12 @@
+id: T-10
+tipo: prueba_caso_borde
+descripcion: >
+  Generar pruebas para el límite de quórum del 50 %: exactamente 50 % es
+  insuficiente (se exige 'más de la mitad'), 50,01 % es válido.
+criterios_aceptacion:
+  - "prueba con 50,00 % -> quórum 'insuficiente'"
+  - "prueba con 50,01 % -> quórum 'válido'"
+  - "pytest unit pasa"
+archivos_afectados:
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

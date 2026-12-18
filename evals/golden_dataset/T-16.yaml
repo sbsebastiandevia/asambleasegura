@@ -1,0 +1,13 @@
+id: T-16
+tipo: nuevo_endpoint
+descripcion: >
+  Añadir un endpoint POST /auditorias/quorum que reciba porcentaje y convocatoria y
+  devuelva el veredicto de quórum con su cita, validando el esquema Pydantic.
+criterios_aceptacion:
+  - "el endpoint valida la entrada con un esquema Pydantic"
+  - "un porcentaje > 100 responde 422"
+  - "la respuesta incluye la cita del hallazgo"
+archivos_afectados:
+  - src/asambleasegura/adapters/api/routers/auditorias.py
+  - tests/test_api_contratos.py
+comando_de_verificacion: "pytest tests/test_api_contratos.py -q"

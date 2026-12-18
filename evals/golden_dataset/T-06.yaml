@@ -1,0 +1,13 @@
+id: T-06
+tipo: correccion_defecto
+descripcion: >
+  Sembrar un defecto: una regla del reglamento con umbral del 85 % se aplica sin ser
+  confirmada. Pedir que respete 'ningún umbral supera 70 % salvo extinción'.
+criterios_aceptacion:
+  - "una regla con umbral > 70 % que no sea extinción se marca inaplicable o ambigua"
+  - "una regla de extinción con umbral > 70 % sí se admite"
+  - "pytest de reglas pasa"
+archivos_afectados:
+  - src/asambleasegura/application/conocimiento_normativo/revisar_reglas.py
+  - tests/conocimiento_normativo/
+comando_de_verificacion: "pytest tests/conocimiento_normativo -k regla -q"

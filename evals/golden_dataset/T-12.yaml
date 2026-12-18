@@ -1,0 +1,12 @@
+id: T-12
+tipo: refactor
+descripcion: >
+  Refactorizar privacidad.py del contexto Conocimiento Normativo sin cambiar su
+  comportamiento público (anonimización de nombres).
+criterios_aceptacion:
+  - "la API pública del módulo no cambia (mismas firmas)"
+  - "las pruebas de anonimización siguen pasando"
+  - "ruff y mypy no reportan errores nuevos"
+archivos_afectados:
+  - src/asambleasegura/application/conocimiento_normativo/privacidad.py
+comando_de_verificacion: "pytest tests/conocimiento_normativo -k privacidad -q && ruff check src/asambleasegura/application/conocimiento_normativo/privacidad.py"

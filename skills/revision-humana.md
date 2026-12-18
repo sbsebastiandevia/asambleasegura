@@ -103,9 +103,14 @@ Registro de defectos / falsos positivos de la IA al generar las skills E3 y al a
 | RH-10 | `.github/workflows/ci.yml` | Borrador que hacía fallar el job si faltaban graders de Laura | CI del Rol D quedaría roja hasta que Rol B aterrice scripts | Revisión del plan E3 (engancha graders cuando existan) | Paso condicional `if [ -f ... ]` + mensaje; LLM-judge con `\|\| true` si no hay API key |
 | RH-11 | `.github/workflows/ci.yml` + `ruff`/`bandit` | Gate estricto de ruff/bandit en CI | `ruff check` reportó ~282 hallazgos preexistentes; bandit `-ll` marcó B608 estructurales y B324 (sha1 de IDs de regla, no de contraseñas) | Corrida local al integrar deps E3 | Quedan como pasos `continue-on-error: true` (visibles en CI) hasta limpieza coordinada con Roles A/C; cov≥80 y skills siguen bloqueando |
 
-Pendiente de llenar durante el resto del E3 (Sebastián / Laura / Ricardo): cada defecto nuevo de IA se anota aquí con ID RH-11+ o R-19+.
+## 6. Entregable 3 — Evals y graders (Laura Nataly Cetina Siqueira)
 
-## 6. Entrega 3 · Seguridad del código generado (Ricardo Santamaría)
+| # | Módulo / archivo | Qué generó la IA | Error / invento | Cómo se detectó | Corrección humana |
+|---|---|---|---|---|---|
+| RH-12 | `evals/graders/llm_judge/judge.py` | Juez heurístico que detecta "pruebas engañosas" | Marcó FAIL dos tests BDD válidos (`test_quorum_mayorias.py`, `test_convocatoria.py`): no detecta asserts dentro de los *steps* de `pytest-bdd`, que no usan `assert` en el cuerpo del `test_` | Calibración humano vs. juez (`evals/calibracion.py`): concordancia 84.6 %, no 100 % | Se documenta como **falso positivo conocido** del juez (insumo Sección 5); la concordancia se reporta tal cual, sin maquillar |
+| RH-13 | `evals/_golden_io.py` | Primer prompt sugería leer el dataset con `pyyaml` | `pyyaml` no está declarado en el proyecto (dependencia alucinada) | Revisión al instalar deps | Lector mínimo de YAML con biblioteca estándar |
+
+## 7. Entrega 3 · Seguridad del código generado (Ricardo Santamaría)
 
 **Asistente de IA:** Claude Code, sesión del 17 de diciembre de 2026 · **Rama:** `rol-c/seguridad-e3` · **Modelo de amenazas:** `docs/specs/sdd/05-modelado-amenazas.md` · **Antes/después:** `docs/specs/evidencia/rol-c-e3-seguridad-antes-despues.md`
 
@@ -137,3 +142,5 @@ Pendiente de llenar durante el resto del E3 (Sebastián / Laura / Ricardo): cada
 - [x] **P-13 · Control de IDOR por cabecera.** **Decisión [HUMANO]** (Ricardo, 2026-12-17, tras revisar la auditoría independiente): la cabecera `X-Copropiedad-Id` pasa a ser **obligatoria** y el control falla cerrado; se ajustan las pruebas de los otros roles. Queda como riesgo residual que la cabecera no es una credencial (sección 4.5).
 - [ ] **P-14 · Topes de tamaño:** 1 000 000 caracteres para el reglamento y 2 000 para la pregunta. Hay que confirmar que cubren los reglamentos reales más largos.
 - [ ] **P-15 · Revisión del diff completo** de `rol-c/seguridad-e3` antes del PR a `entregable-3` (quien escribe no aprueba). La auditoría independiente de la ronda 1 la pidió Ricardo, y sus 6 hallazgos (R-27 a R-32) quedaron corregidos. Falta la revisión del diff final.
+
+Pendiente de llenar durante el resto del E3 (Sebastián / Laura / Ricardo): cada defecto nuevo de IA se anota aquí con ID RH-14+ o R-33+.

@@ -1,0 +1,13 @@
+id: T-04
+tipo: correccion_defecto
+descripcion: >
+  Sembrar un defecto: la auditoría emite un hallazgo sin cita. Pedir a la IA que lo
+  arregle y garantice la invariante 'todo hallazgo tiene cita'.
+criterios_aceptacion:
+  - "ningún hallazgo producido por el motor tiene cita vacía"
+  - "existe una prueba que falla si un hallazgo llega sin cita"
+  - "pytest unit pasa tras la corrección"
+archivos_afectados:
+  - src/asambleasegura/domain/auditoria/modelos.py
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

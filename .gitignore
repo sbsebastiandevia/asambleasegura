@@ -22,3 +22,16 @@ tests/load/results/
 # Borradores locales del PDF (no versionar)
 docs/entrega2/grupo-5-e2-borrador.*
 docs/entrega2/*.docx
+evals/graders/llm_judge/.cache_veredictos.json
+.tools/
+~$*
+
+# Notas internas del equipo / Rol B (no son parte del entregable, no versionar)
+GUIA-ENTREGABLE-2.md
+GUIA-ENTREGABLE-3.md
+GUIA-LAURA-ROL-B.md
+docs/ESTADO-DEL-PROYECTO.md
+entregable3.txt
+docs/entrega3/PENDIENTES-POR-ROL.md
+docs/entrega3/HALLAZGOS-RENDIMIENTO.md
+evals/BLOQUEOS.md

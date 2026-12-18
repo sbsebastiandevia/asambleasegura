@@ -1,0 +1,13 @@
+id: T-18
+tipo: nueva_regla
+descripcion: >
+  Añadir la regla de antelación de la convocatoria: mínimo 15 días calendario de
+  anticipación (art. 39), emitiendo hallazgo si no se cumple.
+criterios_aceptacion:
+  - "una convocatoria con 10 días de antelación produce hallazgo"
+  - "una con 15 días o más es válida"
+  - "el hallazgo cita 'Ley 675 de 2001, art. 39'"
+archivos_afectados:
+  - src/asambleasegura/domain/auditoria/convocatoria_acta.py
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"
