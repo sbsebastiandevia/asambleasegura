@@ -23,6 +23,7 @@ def client(monkeypatch) -> TestClient:
     store.reglas_por_copropiedad.clear()
     store.asambleas.clear()
     store.auditorias.clear()
+    store.auditoria_por_asamblea.clear()
     store.llm_caido = False
     get_llm().caido = False
     reset_conocimiento_bridge()

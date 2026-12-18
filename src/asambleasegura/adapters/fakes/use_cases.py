@@ -235,10 +235,27 @@ class FakeEjecutarAuditoria:
         if asamblea is None:
             raise NoEncontrado(f"asamblea {cmd.asamblea_id} no existe")
 
-        for aud in self._store.auditorias.values():
-            if aud.asamblea_id == cmd.asamblea_id and aud.emitida:
+        # Chequeo y reserva atómicos (RH-S7): antes se recorría store.auditorias sin
+        # candado mientras otros hilos insertaban (RuntimeError) y dos peticiones
+        # simultáneas podían emitir dos auditorías de la misma asamblea.
+        with self._store.lock:
+            if cmd.asamblea_id in self._store.auditoria_por_asamblea:
                 raise Conflicto("auditoría ya emitida para esta asamblea")
+            self._store.auditoria_por_asamblea[cmd.asamblea_id] = None
+        try:
+            informe = self._construir_informe(asamblea, cmd)
+        except BaseException:
+            with self._store.lock:
+                self._store.auditoria_por_asamblea.pop(cmd.asamblea_id, None)
+            raise
+        with self._store.lock:
+            self._store.auditorias[informe.id] = informe
+            self._store.auditoria_por_asamblea[cmd.asamblea_id] = informe.id
+        return informe
 
+    def _construir_informe(
+        self, asamblea: AsambleaStored, cmd: EjecutarAuditoriaCmd
+    ) -> InformeAuditoria:
         hallazgos: list[HallazgoDTO] = []
         hallazgos.extend(
             motor.auditar_convocatoria(
@@ -355,7 +372,6 @@ class FakeEjecutarAuditoria:
                 asamblea.fecha.date()
             ),
         )
-        self._store.auditorias[informe.id] = informe
         return informe
 
 
