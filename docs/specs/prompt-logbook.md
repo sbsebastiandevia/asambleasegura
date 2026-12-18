@@ -220,6 +220,13 @@ Resumen de técnicas por entrada:
 - **Autor:** Juan David Gonzalez Munoz.
 - **Técnica:** *Role Prompting* — secciones 1, 2, 5 y 6 del informe en construcción (DOCX + markdown), placeholders para Roles A–C; sin exportar PDF todavía.
 - **Artefacto:** `docs/entrega3/grupo-5-e3-borrador.md` y `grupo-5-e3-borrador.docx`.
+### Entregable 3 · Motor determinista en el dominio (Sebastián Morales)
+- **Herramienta:** Kiro (asistente de IA) bajo revisión humana; solo se ejecutó Python estándar y los scripts de `skills/` (en ese equipo no se podían instalar paquetes, así que `pytest`, `ruff` y `mypy` se corren aparte).
+- **Técnica:** *Test-first* sobre un defecto reproducido — primero se ejecutó el motor fake con casos límite, se escribieron pruebas de regresión y luego se corrigió.
+- **Prompt (síntesis):** promover `adapters/fakes/motor.py` a `domain/auditoria/` sin dependencias externas, invertir la dependencia con `application/dto.py`, mantener la API para los casos de uso y los BDD, y ampliar las pruebas con valores límite.
+- **Respuesta:** paquete `domain/auditoria/` (`modelos`, `calendario`, `quorum_mayorias`, `convocatoria_acta`, `riesgo`), fachada en `adapters/fakes/motor.py`, `tests/unit/test_dominio_auditoria.py`, configuración de cobertura en `pyproject.toml`.
+- **Qué falló / riesgo:** el motor fake ignoraba el umbral propio del reglamento en decisiones ordinarias y no reportaba actas sin firmas (ver `revision-humana.md` RH-S1 y RH-S2). El módulo tenía 92 % de cobertura y aun así tenía esos defectos.
+- **Cómo lo refiné:** pruebas de regresión que fallaban antes de la corrección; comparación con el valor exacto en lugar del porcentaje redondeado; `audit_hexagonal.py` sin violaciones.
 
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 

@@ -1,1 +1,1 @@
-"""Dominio (Rol A: motor determinista). Subpaquete conocimiento_normativo: Rol C."""
+"""Dominio. Subpaquetes: auditoria (motor determinista, Rol A) y conocimiento_normativo (Rol C)."""

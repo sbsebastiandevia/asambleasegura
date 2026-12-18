@@ -16,6 +16,8 @@ from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
+from ..domain.auditoria.modelos import NivelRiesgo, Veredicto  # noqa: F401  (reexportados)
+
 
 # --------------------------------------------------------------------------- #
 # Objetos de valor (enumeraciones) compartidos con el dominio
@@ -35,18 +37,6 @@ class EstadoRegla(str, Enum):
     pendiente = "pendiente"
     confirmada = "confirmada"
     rechazada = "rechazada"
-
-
-class Veredicto(str, Enum):
-    valida = "valida"
-    impugnable = "impugnable"
-    nula = "nula"
-
-
-class NivelRiesgo(str, Enum):
-    bajo = "bajo"
-    medio = "medio"
-    alto = "alto"
 
 
 # --------------------------------------------------------------------------- #
