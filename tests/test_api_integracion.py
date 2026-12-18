@@ -27,6 +27,8 @@ def test_flujo_auditoria_completo(client: TestClient) -> None:
     )
     assert cop.status_code == 201, cop.text
     cid = cop.json()["id"]
+    # V2/IDOR: toda operación sobre la copropiedad declara quién la pide.
+    client.headers["X-Copropiedad-Id"] = cid
 
     reg = client.post(
         f"/copropiedades/{cid}/reglamento",
@@ -89,7 +91,9 @@ def test_flujo_auditoria_completo(client: TestClient) -> None:
     assert informe.status_code == 200
 
 
-def test_consulta_y_degradacion_llm(client: TestClient) -> None:
+def test_consulta_y_degradacion_llm(client: TestClient, monkeypatch) -> None:
+    # V8: el endpoint de caos está cerrado por defecto; se abre solo en pruebas.
+    monkeypatch.setenv("ASAMBLEA_OPS_ABIERTO", "1")
     ok = client.post(
         "/consultas",
         json={"pregunta": "¿Con cuánta antelación se convoca la asamblea ordinaria?"},

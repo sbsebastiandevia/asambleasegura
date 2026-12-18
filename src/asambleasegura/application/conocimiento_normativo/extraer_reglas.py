@@ -196,8 +196,10 @@ class ExtraerReglasDelReglamento:
         if tipo is TipoRegla.UMBRAL_MAYORIA and umbral is None:
             ambigua = True
         estado = EstadoRegla.AMBIGUA if ambigua else EstadoRegla.PENDIENTE
+        # Identificador estable, no criptográfico (bandit B324): usedforsecurity=False.
         regla_id = hashlib.sha1(
-            f"{reglamento.copropiedad_id}|{reglamento.version}|{fragmento.articulo}|{cita.texto}".encode()
+            f"{reglamento.copropiedad_id}|{reglamento.version}|{fragmento.articulo}|{cita.texto}".encode(),
+            usedforsecurity=False,
         ).hexdigest()[:16]
         try:
             regla = ReglaPropia(

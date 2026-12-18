@@ -54,16 +54,19 @@ export function setup() {
         },
       ],
     }),
-    { headers: { "Content-Type": "application/json" } }
+    // V2/IDOR: la cabecera de copropiedad es obligatoria.
+    { headers: { "Content-Type": "application/json", "X-Copropiedad-Id": cid } }
   );
-  return { asambleaId: asamblea.json("id") };
+  return { asambleaId: asamblea.json("id"), cid };
 }
 
 export default function (data) {
   // Cada VU crea su propia auditoría sobre la misma asamblea puede chocar (409).
   // Medimos el endpoint determinista de health+consulta de OpenAPI como proxy
   // y un POST de auditoría tolerando 201/409.
-  const res = http.post(`${BASE_URL}/asambleas/${data.asambleaId}/auditoria`);
+  const res = http.post(`${BASE_URL}/asambleas/${data.asambleaId}/auditoria`, null, {
+    headers: { "X-Copropiedad-Id": data.cid },
+  });
   check(res, {
     "auditoria 201 o 409": (r) => r.status === 201 || r.status === 409,
   });

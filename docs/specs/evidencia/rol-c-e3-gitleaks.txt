@@ -1,0 +1,6 @@
+# Rol C · E3 · gitleaks sobre todo el historial de la rama
+# Comando: gitleaks git . --redact
+
+11:12AM INF 26 commits scanned.
+11:12AM INF scanned ~976743 bytes (976.74 KB) in 362ms
+11:12AM INF no leaks found

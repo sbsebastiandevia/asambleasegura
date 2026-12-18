@@ -23,11 +23,14 @@ Transporte = Callable[[str, dict, dict, float], dict]
 
 
 def _transporte_http(url: str, cabeceras: dict, cuerpo: dict, timeout: float) -> dict:
+    # Bandit B310: solo se permite HTTPS hacia el proveedor configurado (nada de file:// u otros esquemas).
+    if not url.startswith(URL_BASE + "/"):
+        raise ErrorProveedorLLM("URL del proveedor LLM no permitida")
     req = urllib.request.Request(
         url, data=json.dumps(cuerpo).encode("utf-8"), headers=cabeceras, method="POST"
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
             return json.loads(resp.read().decode("utf-8"))
     except TimeoutError as exc:
         raise TiempoAgotadoLLM("timeout de red con Gemini") from exc

@@ -7,7 +7,7 @@ Scripts alineados a NFR-01..NFR-04 y NFR-06. Requieren [k6](https://k6.io/) y la
 k6 run tests/load/nfr01_motor.js
 k6 run tests/load/nfr02_auditoria.js
 k6 run tests/load/nfr04_throughput.js
-k6 run tests/load/nfr06_chaos_llm.js
+k6 run -e OPS_TOKEN=$ASAMBLEA_OPS_TOKEN tests/load/nfr06_chaos_llm.js  # /ops/llm/caos exige X-Ops-Token
 
 # NFR-03 (RAG + LLM real): no corre en CI por defecto
 # Requiere ASAMBLEA_LLM_PROVEEDOR=gemini y GEMINI_API_KEY en la API
