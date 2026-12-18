@@ -13,7 +13,6 @@ Pipeline de evaluación de artefactos generados por IA (Rol B · Laura).
 | `calibracion.py` | Rol B | Concordancia humano vs. juez. |
 | `construir_tabla.py` | Rol B | Tabla cuantitativa de la Sección 3. |
 | `reports/` | Rol B / CI | Salidas JSON de cada corrida + tabla. |
-| `BLOQUEOS.md` | Rol B | Qué falta y de qué rol depende. |
 
 ## Cómo correr el pipeline
 
@@ -34,6 +33,7 @@ regla falla, para servir de barrera en CI.
 
 - El LLM-as-a-Judge usa por defecto un backend **heurístico local y determinista** (SIMULADO,
   sin API key). La ejecución contra Gemini real está pendiente de decisión del equipo
-  (ver `BLOQUEOS.md` §2.4).
+  (limitación P-05).
+- El P95/P99 de la tabla lo aporta el Rol A (evidencia k6 en `docs/specs/evidencia/`).
 - Las skills `auditoria-hexagonal` y `validacion-rag` (de E2) se **reutilizan** dentro del
   grader determinista; **no** cuentan como las skills nuevas del E3.

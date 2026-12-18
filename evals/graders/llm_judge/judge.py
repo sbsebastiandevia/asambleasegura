@@ -11,8 +11,8 @@ Backends de juez:
     texto del artefacto con reglas deterministas. Todo resultado es SIMULADO y así se
     reporta. Permite ejecutar el pipeline completo sin proveedor externo (limitación P-05).
   - gemini      : usa el adaptador real si hay GEMINI_API_KEY y ASAMBLEA_PRUEBAS_REALES=1.
-                  No implementado aquí para no acoplar el pipeline a una clave; el hueco
-                  está documentado en evals/BLOQUEOS.md.
+                  No implementado aquí para no acoplar el pipeline a una clave ni subir
+                  secretos al repo (limitación P-05, pendiente de decisión del equipo).
 
 Uso:
   python evals/graders/llm_judge/judge.py ARCHIVO [ARCHIVO ...]
@@ -134,7 +134,7 @@ def juzgar(etiqueta: str, texto: str, backend: str, cache: dict) -> dict:
         if backend == "heuristico":
             veredicto = juez_heuristico(texto)
         else:
-            raise SystemExit(f"backend '{backend}' no disponible (ver evals/BLOQUEOS.md)")
+            raise SystemExit(f"backend '{backend}' no implementado (limitación P-05)")
         veredicto["_cache"] = False
         cache[clave] = {k: v for k, v in veredicto.items() if k != "_cache"}
     return {
