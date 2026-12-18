@@ -2,7 +2,7 @@
 
 Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el dominio y las especificaciones. Cada entrada dice qué técnica usé, el prompt inicial, la respuesta, qué falló y cómo lo refiné.
 
-**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz.
+**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz. **E-21 a E-23:** Juan David Gonzalez Munoz (Entregable 3).
 
 ## 1. Herramientas y configuración
 
@@ -14,6 +14,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | Skill 2 | `skills/rtm-auditoria/`: audita la consistencia de la matriz de trazabilidad y la regenera |
 | IA (Ricardo, Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-12 a E-17 |
 | IA (Juan David, Entrega 2) | **Cursor (Grok).** Entradas E-18 a E-20 |
+| IA (Juan David, Entrega 3) | **Cursor (Grok).** Entradas E-21 a E-23 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 
@@ -198,6 +199,28 @@ Resumen de técnicas por entrada:
 - **Qué falló / riesgo:** choque de DSN SQLAlchemy vs psycopg y dos `FakeLLM` distintos; se aisló con env dedicada y bridge.
 - **Cómo lo refiné:** BDD RF-02/09 ejercitan el bridge; motor sigue en fakes.
 
+### E-21 · Skills E3 `sec-audit` y `edge-case-gen` (Juan David)
+- **Autor:** Juan David Gonzalez Munoz.
+- **Herramienta:** Cursor (Grok) bajo supervisión humana.
+- **Técnica:** *Spec-Driven Prompting + Constraint-Based Prompting* — skills con `SKILL.md`, script stdlib, exit 0/1, ejemplo plantado que falla y evidencia, distintas de E1/E2.
+- **Prompt (síntesis):** implementar Rol D del Entregable 3: `sec-audit` (S1–S4 secretos/SQL/path/deps) y `edge-case-gen` (E1–E4 pruebas engañosas), con evidencia en `docs/specs/evidencia/`.
+- **Respuesta:** `skills/sec-audit/` y `skills/edge-case-gen/` con ejemplos de violación y salidas `rol-d-skill-*.txt`.
+- **Qué falló:** omitir siempre `ejemplos/` hacía pasar el ejemplo plantado; S2/S3 generaban 14 falsos positivos en el repo (RH-07 a RH-09).
+- **Cómo lo refiné:** alcance condicional de `ejemplos/`; S3 solo `open()`; S2 solo interpolación entre comillas; exclusión de migraciones Alembic.
+
+### E-22 · CI E3, deps de calidad, scaffold evals/security (Juan David)
+- **Autor:** Juan David Gonzalez Munoz.
+- **Técnica:** *Constraint-Based Prompting* — ampliar CI sin romper el pipeline mientras faltan graders/seguridad de otros roles.
+- **Prompt (síntesis):** rama `entregable-3`, `evals/` + `tests/security/` scaffold, `pytest-cov`/`ruff`/`mypy`/`bandit`/`pip-audit` fijados, CI con cov≥80 y skills E3.
+- **Respuesta:** `pyproject.toml` v1.0.0, `.github/workflows/ci.yml` con rama `entregable-3`, README E3.
+- **Qué falló / riesgo:** fallar CI si no existen graders de Laura (RH-10).
+- **Cómo lo refiné:** pasos condicionales `if [ -f ... ]` para graders.
+
+### E-23 · Borrador DOCX del informe E3 (Juan David)
+- **Autor:** Juan David Gonzalez Munoz.
+- **Técnica:** *Role Prompting* — secciones 1, 2, 5 y 6 del informe en construcción (DOCX + markdown), placeholders para Roles A–C; sin exportar PDF todavía.
+- **Artefacto:** `docs/entrega3/grupo-5-e3-borrador.md` y `grupo-5-e3-borrador.docx`.
+
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 
 | # | Qué pasó | Cómo lo detecté | Qué hice |
@@ -217,6 +240,8 @@ Resumen de técnicas por entrada:
 | 13 | El fake de fecha límite de impugnación devolvía día 28 | Escenario BDD RF-08 | Se corrigió el cálculo mes+2 conservando el día (`revision-humana.md` RH-01) |
 | 14 | pytest-bdd sin steps para NFR rompía la suite | Fallo de colección | NFR medidos con k6; test de presencia del feature |
 | 15 | `DATABASE_URL` SQLAlchemy rompía `psycopg.connect` del conocimiento | Revisión de Compose + `composicion_conocimiento` | `ASAMBLEA_DATABASE_URL` con prioridad; se ignora dialecto `+psycopg` |
+| 16 | `sec-audit` omitía `ejemplos/` siempre → el ejemplo plantado “pasaba” | Criterio del SKILL.md (debe fallar) | Omitir `ejemplos/` solo fuera de esa raíz (RH-07) |
+| 17 | S2/S3 con 14 falsos positivos (pgvector parametrizado, Path, Alembic) | `sec_audit.py .` | Heurísticas acotadas + exclusión Alembic (RH-08) |
 
 Las salidas reales están en `docs/specs/evidencia/`.
 

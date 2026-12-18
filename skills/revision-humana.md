@@ -81,3 +81,19 @@ Registro de errores de IA detectados al cablear Docker, composition root, BDD y 
 2. `domain/` (cuando exista) no importa `adapters/`.
 3. Si el LLM cae, los endpoints deterministas responden (NFR-06).
 4. Ningún secreto real en git.
+
+---
+
+## 5. Entregable 3 — Skills, CI y DevOps (Juan David Gonzalez Munoz)
+
+Registro de defectos / falsos positivos de la IA al generar las skills E3 y al ampliar CI.
+
+| # | Módulo / archivo | Qué generó la IA | Error / invento | Cómo se detectó | Corrección humana |
+|---|---|---|---|---|---|
+| RH-07 | `skills/sec-audit/sec_audit.py` | Primera versión omitía siempre la carpeta `ejemplos/` | Al auditar `ejemplos/violacion` el script devolvía `OK` (exit 0) y no validaba el ejemplo plantado | Ejecución manual del criterio de validación del `SKILL.md` | Omitir `ejemplos/` solo cuando la raíz auditada **no** es el propio ejemplo |
+| RH-08 | `skills/sec-audit/sec_audit.py` | Regla S3 marcaba todo `Path(variable)` y S2 todo f-string SQL | 14 falsos positivos en el repo (pgvector parametrizado, `Path(stem)`, Alembic DDL) → CI rojo sin vulnerabilidad real | Corrida `sec_audit.py .` vs revisión de `repositorios_pgvector.py` | S3 solo `open()` no anclado; S2 solo interpolación entre comillas / concatenación; excluir `alembic/versions` |
+| RH-09 | `skills/edge-case-gen/edge_case_gen.py` | Misma omisión de `ejemplos/` que RH-07 | Ejemplo plantado no fallaba (exit 0) | Criterio del `SKILL.md` | Misma corrección de alcance de `ejemplos/` |
+| RH-10 | `.github/workflows/ci.yml` | Borrador que hacía fallar el job si faltaban graders de Laura | CI del Rol D quedaría roja hasta que Rol B aterrice scripts | Revisión del plan E3 (engancha graders cuando existan) | Paso condicional `if [ -f ... ]` + mensaje; LLM-judge con `\|\| true` si no hay API key |
+| RH-11 | `.github/workflows/ci.yml` + `ruff`/`bandit` | Gate estricto de ruff/bandit en CI | `ruff check` reportó ~282 hallazgos preexistentes; bandit `-ll` marcó B608 estructurales y B324 (sha1 de IDs de regla, no de contraseñas) | Corrida local al integrar deps E3 | Quedan como pasos `continue-on-error: true` (visibles en CI) hasta limpieza coordinada con Roles A/C; cov≥80 y skills siguen bloqueando |
+
+Pendiente de llenar durante el resto del E3 (Sebastián / Laura / Ricardo): cada defecto nuevo de IA se anota aquí con ID RH-11+ o R-19+.

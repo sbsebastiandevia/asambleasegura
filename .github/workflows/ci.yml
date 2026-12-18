@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [entregable-2, main]
+    branches: [entregable-3, entregable-2, main]
   pull_request:
 
 jobs:
@@ -17,8 +17,26 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install ".[dev,db]"
-      - name: Pytest (sin postgres ni gemini)
-        run: pytest -m "not postgres and not gemini"
+      - name: Ruff
+        # Deuda de estilo preexistente (~280 hallazgos); gate informativo hasta limpieza Rol A/C.
+        run: ruff check src tests
+        continue-on-error: true
+      - name: Mypy
+        run: mypy src/asambleasegura
+        continue-on-error: true
+      - name: Bandit
+        # Superficie hallazgos (p. ej. B324 sha1 de IDs, B608 estructurales); no bloquea hasta remediación Rol C.
+        run: bandit -r src/asambleasegura -ll
+        continue-on-error: true
+      - name: pip-audit
+        run: pip-audit
+        continue-on-error: true
+      - name: Pytest + cobertura
+        run: >
+          pytest -m "not postgres and not gemini"
+          --cov=asambleasegura
+          --cov-report=term-missing
+          --cov-fail-under=80
         env:
           ASAMBLEA_LLM_PROVEEDOR: simulado
       - name: Skills E1 (regresión)
@@ -29,6 +47,22 @@ jobs:
         run: |
           python skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura
           PYTHONPATH=src python skills/validacion-rag/validar_rag.py
+      - name: Skills E3 (calidad/seguridad)
+        run: |
+          python skills/edge-case-gen/edge_case_gen.py tests
+          python skills/sec-audit/sec_audit.py .
+      - name: Graders (si existen)
+        run: |
+          if [ -f evals/graders/determinista/grade.py ]; then
+            python evals/graders/determinista/grade.py
+          else
+            echo "Grader determinista aún no aterrizado (Rol B)"
+          fi
+          if [ -f evals/graders/llm_judge/judge.py ]; then
+            python evals/graders/llm_judge/judge.py || true
+          else
+            echo "LLM-as-a-Judge aún no aterrizado (Rol B)"
+          fi
 
   postgres:
     runs-on: ubuntu-latest

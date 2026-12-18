@@ -1,0 +1,15 @@
+﻿# Evidencia skill edge-case-gen (Rol D — Entregable 3)
+# Fecha: 2026-12-17
+
+## Ejemplo con violaciones (esperado: exit 1, >=3 engañosas)
+[E1] test_enganosas.py:7 — test_assert_trivial: assert trivial (True/literal)
+[E2] test_enganosas.py:10 — test_sin_assert: sin assert ni pytest.raises/fail
+[E3] test_enganosas.py:15 — test_solo_pass: cuerpo solo pass
+Engañosas: 3
+RESULTADO: FALLA
+exit=1
+
+## tests/ del repo (esperado: exit 0)
+Engañosas: 0
+RESULTADO: OK
+exit=0

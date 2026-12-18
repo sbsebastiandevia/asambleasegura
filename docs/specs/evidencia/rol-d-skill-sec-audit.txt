@@ -1,0 +1,15 @@
+﻿# Evidencia skill sec-audit (Rol D — Entregable 3)
+# Fecha: 2026-12-17
+
+## Ejemplo con violaciones (esperado: exit 1, >=3 hallazgos)
+[S1] inseguro.py:4 — posible secreto hardcodeado
+[S2] inseguro.py:8 — SQL concatenado / interpolación entre comillas en execute
+[S3] inseguro.py:13 — open() con ruta no anclada / no literal (riesgo path traversal)
+Hallazgos: 3
+RESULTADO: FALLA
+exit=1
+
+## Repo raiz (esperado: exit 0)
+Hallazgos: 0
+RESULTADO: OK
+exit=0
