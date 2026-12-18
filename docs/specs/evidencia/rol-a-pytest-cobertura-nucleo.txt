@@ -1,7 +1,7 @@
 $ pytest -m "not postgres and not gemini" --cov=src/asambleasegura/domain --cov=src/asambleasegura/application --cov-report=term-missing --cov-fail-under=80 
-.................ss..................................................... [ 44%]
-........................................................................ [ 88%]
-..................                                                       [100%]
+.................ss..................................................... [ 43%]
+........................................................................ [ 87%]
+....................                                                     [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fastapi\testclient.py:1
   C:\Users\Usuario\Downloads\Diplomado Devops IA\asambleasegura\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -40,5 +40,5 @@ src\asambleasegura\domain\conocimiento_normativo\modelos.py                     
 TOTAL                                                                               965     29    164     11    96%
 
 Required test coverage of 80% reached. Total coverage: 96.46%
-160 passed, 2 skipped, 5 deselected, 1 warning in 17.30s
+162 passed, 2 skipped, 5 deselected, 1 warning in 19.25s
 EXIT 0 

@@ -234,7 +234,8 @@ Resumen de técnicas por entrada:
 - **Prompt (síntesis):** correr pytest (sin `postgres` ni `gemini`), ruff y mypy; corregir fallos con prueba de regresión; medir cobertura de dominio + aplicación; fijar versiones de calidad; correr los 5 scripts k6 y armar la tabla P95/P99 contra los umbrales; correr las auditorías hexagonal y RTM.
 - **Respuesta:** 160 pruebas pasan y 2 se omiten; los BDD de acta, mayorías y convocatoria pasan sin cambios. Cobertura total 81,50 % y de dominio + aplicación 96,46 %. Se fijaron `httpx`, `pytest` y `pytest-bdd` en `pyproject.toml` y se limpiaron los avisos de ruff de los archivos del motor. k6: nfr01, nfr03 y nfr04 pasan sus umbrales; nfr02 y nfr06 fallan.
 - **Qué falló / riesgo:** los scripts k6 no miden lo que dicen los NFR (RH-S4); nfr02 cuenta los 409 como fallos (RH-S5); nfr06 usa una pregunta sin fundamento y nunca llega al LLM (RH-S6). Los tiempos son de un LLM simulado y no sirven como evidencia de NFR-03.
-- **Cómo lo refiné:** se contaron los estados HTTP en el log de la API (1 × 201 y 300 × 409 en la auditoría) y se probó a mano el modo caos con una pregunta con fundamento (`degradada=true`). Los scripts no se cambiaron: los resultados originales quedan como evidencia y las correcciones quedan propuestas para decisión del grupo.
+- **Cómo lo refiné:** se contaron los estados HTTP en el log de la API (1 × 201 y 300 × 409 en la auditoría) y se probó a mano el modo caos con una pregunta con fundamento (`degradada=true`). Los resultados originales quedan como evidencia.
+- **Segunda ronda (decisión del grupo: corregir):** se reescribieron los scripts (`tests/load/lib/asamblea.js`) con el endpoint, la carga y la duración de `requisitos.md`, se validaron con pruebas de humo de 20 s y se corrieron completos. La corrida de 10 min de nfr01 destapó un defecto de concurrencia en el store en memoria (RH-S7). Se reprodujo con una prueba unitaria antes de tocar el código, se corrigió y se repitió toda la carga. La tabla final de la sección 3.4.2 la genera un script (`as_k6report.py`) desde los JSON de k6, para no copiar cifras a mano.
 
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 
@@ -257,9 +258,10 @@ Resumen de técnicas por entrada:
 | 15 | `DATABASE_URL` SQLAlchemy rompía `psycopg.connect` del conocimiento | Revisión de Compose + `composicion_conocimiento` | `ASAMBLEA_DATABASE_URL` con prioridad; se ignora dialecto `+psycopg` |
 | 16 | `sec-audit` omitía `ejemplos/` siempre → el ejemplo plantado “pasaba” | Criterio del SKILL.md (debe fallar) | Omitir `ejemplos/` solo fuera de esa raíz (RH-07) |
 | 17 | S2/S3 con 14 falsos positivos (pgvector parametrizado, Path, Alembic) | `sec_audit.py .` | Heurísticas acotadas + exclusión Alembic (RH-08) |
-| 18 | Los scripts k6 de NFR-01 y NFR-04 miden `GET /health` y con menos carga o duración que el NFR | Lectura de los scripts al comparar con los umbrales | Resultados reportados como humo; escenario real pendiente (RH-S4) |
-| 19 | nfr02 marcó 99 % de fallos HTTP aunque el `check` pasó al 100 % | Conteo de estados en el log de la API: 300 respuestas 409 | Causa documentada; corrección del script propuesta, sin aplicar (RH-S5) |
-| 20 | nfr06 nunca obtuvo `degradada=true` (0 de 480) | Log sin llamadas al LLM + prueba manual con pregunta con fundamento | El sistema degrada bien; se propone cambiar la pregunta del script (RH-S6) |
+| 18 | Los scripts k6 de NFR-01 y NFR-04 miden `GET /health` y con menos carga o duración que el NFR | Lectura de los scripts al comparar con los umbrales | Scripts reescritos con el endpoint, la carga y la duración del NFR; se volvió a medir (RH-S4) |
+| 19 | nfr02 marcó 99 % de fallos HTTP aunque el `check` pasó al 100 % | Conteo de estados en el log de la API: 300 respuestas 409 | Una asamblea nueva por iteración; se volvió a medir (RH-S5) |
+| 20 | nfr06 nunca obtuvo `degradada=true` (0 de 480) | Log sin llamadas al LLM + prueba manual con pregunta con fundamento | Pregunta con fundamento y umbral de ≤ 2 s; se volvió a medir (RH-S6) |
+| 21 | Con nfr01 corregido, 15 de 30.000 auditorías fallaron y el P95 subió de 1,90 a 12,23 ms | Prueba de carga de 10 min + prueba unitaria concurrente (2.043 de 3.000 con `RuntimeError`; 8 auditorías de una misma asamblea) | Índice con candado en el store en memoria; pruebas en verde y carga repetida (RH-S7) |
 
 Las salidas reales están en `docs/specs/evidencia/`.
 

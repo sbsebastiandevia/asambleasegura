@@ -14,6 +14,12 @@ $ ruff check . --statistics
 [*] fixable with `ruff check --fix`
 EXIT 1 
  
-$ ruff check src/asambleasegura/domain/auditoria src/asambleasegura/application/dto.py src/asambleasegura/adapters/fakes/motor.py tests/unit/test_dominio_auditoria.py 
+$ ruff check src/asambleasegura/domain/auditoria src/asambleasegura/application/dto.py src/asambleasegura/adapters/fakes/motor.py src/asambleasegura/adapters/fakes/store.py tests/unit/test_dominio_auditoria.py tests/unit/test_fake_auditoria_concurrencia.py 
 All checks passed!
 EXIT 0 
+ 
+$ ruff check src/asambleasegura/adapters/fakes/use_cases.py --statistics 
+1	F401 	[*] unused-import
+1	UP017	[*] datetime-timezone-utc
+[*] fixable with `ruff check --fix`
+EXIT 1 
