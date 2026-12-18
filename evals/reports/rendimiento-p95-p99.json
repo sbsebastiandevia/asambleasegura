@@ -1,0 +1,66 @@
+{
+  "generado": "2026-12-17 (corrida local)",
+  "herramienta": "k6 v0.54.0",
+  "entorno": "uvicorn local, ASAMBLEA_LLM_PROVEEDOR=simulado, USE_FAKE_USE_CASES=true (sin Postgres ni Gemini)",
+  "nota": "Smoke/carga corta reproducible (no la carga de 50 RPS x 10-30 min del enunciado). Mide latencia del endpoint determinista; NFR-03 (RAG + Gemini real) no se corrió por requerir API key.",
+  "resultados": [
+    {
+      "script": "nfr01_motor.js",
+      "nfr": "NFR-01",
+      "escenario": "20 req/s x 30s sobre /health (motor determinista)",
+      "p95_ms": 1.98,
+      "p99_ms": 2.42,
+      "req_failed_pct": 0.0,
+      "umbral": "p95<300ms, p99<800ms, fallos<1%",
+      "veredicto": "CUMPLE"
+    },
+    {
+      "script": "nfr02_auditoria.js",
+      "nfr": "NFR-02",
+      "escenario": "10 req/s x 30s, POST auditoria sobre una asamblea creada en setup",
+      "p95_ms": 2.74,
+      "p99_ms": 3.36,
+      "req_failed_pct": 99.0,
+      "umbral": "p95<1500ms, p99<3000ms, fallos<5%",
+      "veredicto": "LATENCIA CUMPLE / fallos NO (ver hallazgo H-PERF-1)"
+    },
+    {
+      "script": "nfr04_throughput.js",
+      "nfr": "NFR-04",
+      "escenario": "50 req/s x 45s (throughput)",
+      "p95_ms": 2.2,
+      "p99_ms": 2.42,
+      "req_failed_pct": 0.0,
+      "umbral": "p95 y throughput 50 RPS",
+      "veredicto": "CUMPLE"
+    },
+    {
+      "script": "nfr06_chaos_llm.js",
+      "nfr": "NFR-06",
+      "escenario": "5 VUs x 20s, degradacion del LLM (consulta debe degradar en <=2s)",
+      "p95_ms": 5.31,
+      "p99_ms": 5.71,
+      "req_failed_pct": 0.0,
+      "umbral": "check 'consulta degradada' + latencia",
+      "veredicto": "LATENCIA CUMPLE / check de degradacion NO (ver hallazgo H-PERF-2)"
+    }
+  ],
+  "hallazgos": [
+    {
+      "id": "H-PERF-1",
+      "script": "nfr02_auditoria.js",
+      "sintoma": "http_req_failed = 99% aunque el check 'auditoria 201 o 409' pasa",
+      "causa_raiz": "Todas las VUs auditan la MISMA asamblea creada en setup(): la primera da 201, el resto da 409 (ya auditada). k6 cuenta el 409 como fallo HTTP, pero es un estado esperado por el check. El endpoint funciona (verificado a mano: 201 la 1a vez, 409 despues).",
+      "naturaleza": "Hallazgo del SCRIPT de prueba, no de la API. El umbral http_req_failed<5% esta mal calibrado para un escenario donde el 409 es esperado.",
+      "remediacion_sugerida": "Que el Rol A ajuste el script: cada VU debe crear su propia asamblea, o excluir 409 del conteo de fallos con un umbral sobre un check propio."
+    },
+    {
+      "id": "H-PERF-2",
+      "script": "nfr06_chaos_llm.js",
+      "sintoma": "check 'consulta degradada' falla al 100% (0/480)",
+      "causa_raiz": "En modo simulado (FakeLLM), la ruta de consulta no entra en el camino de degradacion que el script espera; la latencia es baja (p95 5.3ms) pero el cuerpo de respuesta no marca la degradacion.",
+      "naturaleza": "Limitacion del entorno simulado: el chaos del LLM solo se observa contra un proveedor real o un fake que simule el timeout.",
+      "remediacion_sugerida": "Rol A: correr contra el adaptador resiliente con LLMLento/LLMCaido inyectado, o declarar la limitacion en la Seccion 6 del PDF (coherente con P-05)."
+    }
+  ]
+}

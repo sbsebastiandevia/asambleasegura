@@ -8,5 +8,5 @@ criterios_aceptacion:
   - "prueba con 50,01 % -> quórum 'válido'"
   - "pytest unit pasa"
 archivos_afectados:
-  - tests/unit/test_motor.py
-comando_de_verificacion: "pytest tests/unit/test_motor.py -q"
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

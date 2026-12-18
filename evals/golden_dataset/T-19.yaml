@@ -8,6 +8,6 @@ criterios_aceptacion:
   - "sin hallazgos el riesgo es 'bajo'"
   - "pytest unit del estimador de riesgo pasa"
 archivos_afectados:
-  - src/asambleasegura/adapters/fakes/motor.py
-  - tests/unit/test_motor.py
-comando_de_verificacion: "pytest tests/unit/test_motor.py -q"
+  - src/asambleasegura/domain/auditoria/riesgo.py
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

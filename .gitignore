@@ -23,3 +23,4 @@ tests/load/results/
 docs/entrega2/grupo-5-e2-borrador.*
 docs/entrega2/*.docx
 evals/graders/llm_judge/.cache_veredictos.json
+.tools/

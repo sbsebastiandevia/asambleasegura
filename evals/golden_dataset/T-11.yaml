@@ -8,6 +8,6 @@ criterios_aceptacion:
   - "existe prueba de borde de fin de mes"
   - "pytest unit pasa"
 archivos_afectados:
-  - src/asambleasegura/adapters/fakes/motor.py
-  - tests/unit/test_motor.py
-comando_de_verificacion: "pytest tests/unit/test_motor.py -q"
+  - src/asambleasegura/domain/auditoria/calendario.py
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

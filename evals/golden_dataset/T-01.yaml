@@ -8,6 +8,6 @@ criterios_aceptacion:
   - "una decisión calificada con 69,9 % de los coeficientes totales resulta 'no aprobada'"
   - "el hallazgo cita 'Ley 675 de 2001, art. 46'"
 archivos_afectados:
-  - src/asambleasegura/adapters/fakes/motor.py
-  - tests/unit/test_motor.py
-comando_de_verificacion: "pytest tests/unit/test_motor.py -q"
+  - src/asambleasegura/domain/auditoria/quorum_mayorias.py
+  - tests/unit/test_dominio_auditoria.py
+comando_de_verificacion: "pytest tests/unit/test_dominio_auditoria.py -q"

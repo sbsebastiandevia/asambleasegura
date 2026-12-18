@@ -8,6 +8,6 @@ criterios_aceptacion:
   - "la hora fijada es las 20:00 del día hábil correspondiente"
   - "el escenario BDD de segunda convocatoria pasa"
 archivos_afectados:
-  - src/asambleasegura/adapters/fakes/motor.py
+  - src/asambleasegura/domain/auditoria/calendario.py
   - tests/bdd/
 comando_de_verificacion: "pytest tests/bdd -k convocatoria -q"
