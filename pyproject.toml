@@ -4,13 +4,13 @@ version = "1.0.0"
 description = "Pre-auditoría de validez y riesgo de impugnación de asambleas de copropiedad (Ley 675 de 2001)."
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.115",
-    "pydantic>=2.7",
-    "pydantic-settings>=2.4",
-    "sqlalchemy>=2.0",
-    "pgvector>=0.3",
-    "uvicorn[standard]>=0.30",
-    "python-json-logger>=2.0",
+    "fastapi>=0.115,<1",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.4,<3",
+    "sqlalchemy>=2.0,<3",
+    "pgvector>=0.3,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "python-json-logger>=2.0,<5",
 ]
 
 [project.optional-dependencies]

@@ -87,3 +87,10 @@ class ResponderConsulta(Protocol):
     """RF-09. Responde con citas o se abstiene si no hay fundamento."""
 
     def ejecutar(self, cmd: ConsultaCmd) -> RespuestaConsulta: ...
+
+
+@runtime_checkable
+class CopropiedadDeAsamblea(Protocol):
+    """V2/IDOR: copropiedad dueña de una asamblea (None si no existe)."""
+
+    def ejecutar(self, asamblea_id: UUID) -> UUID | None: ...

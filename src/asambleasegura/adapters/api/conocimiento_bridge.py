@@ -228,6 +228,21 @@ class ConocimientoBridge:
         self.confirmar = BridgeConfirmarRegla(self.ctx, self.identities)
         self.consultar = BridgeResponderConsulta(self.ctx)
 
+    def copropiedad_de_regla(self, regla_uuid: UUID) -> str | None:
+        """V2/IDOR: copropiedad dueña de la regla, o None si no se conoce."""
+        regla_id = self.identities.resolver_regla(regla_uuid)
+        if regla_id is None:
+            # Mismo respaldo que BridgeConfirmarRegla: buscar entre las reglas conocidas.
+            for candidata in self.confirmar._buscar_todas():
+                if _uuid_de(f"regla:{candidata.id}") == regla_uuid:
+                    regla_id = candidata.id
+                    self.identities.registrar_regla(regla_id)
+                    break
+        if regla_id is None:
+            return None
+        regla = self.ctx.reglas.obtener(regla_id)
+        return regla.copropiedad_id if regla else None
+
     def asegurar_ley_corpus(self, ruta: Path | None = None) -> None:
         """Indexa el extracto de la Ley 675 una sola vez (consultas RF-09)."""
         if self._ley_indexada:

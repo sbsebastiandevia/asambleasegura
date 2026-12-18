@@ -116,17 +116,17 @@ class PostgresConocimiento:
             raise
 
     def buscar_similares(self, vector, k, copropiedad_id, solo_copropiedad=False):
-        filtro = ("copropiedad_id = %s" if solo_copropiedad
-                  else "(copropiedad_id IS NULL OR copropiedad_id = %s)")
+        # SQL constante con parámetros ligados (bandit B608): el filtro por
+        # copropiedad se decide con un parámetro booleano, no armando texto.
         with self._c.cursor() as cur:
             cur.execute(
-                f"""SELECT id, documento_id, documento_titulo, tipo, version_documento, huella_documento,
+                """SELECT id, documento_id, documento_titulo, tipo, version_documento, huella_documento,
                           articulo, texto, copropiedad_id, 1 - (embedding <=> %s::vector) AS similitud
                    FROM conocimiento.fragmento_normativo
-                   WHERE {filtro}
+                   WHERE (copropiedad_id = %s OR (NOT %s AND copropiedad_id IS NULL))
                    ORDER BY embedding <=> %s::vector
                    LIMIT %s""",
-                (_vec(vector), copropiedad_id, _vec(vector), k),
+                (_vec(vector), copropiedad_id, bool(solo_copropiedad), _vec(vector), k),
             )
             filas = cur.fetchall()
         return [FragmentoRecuperado(self._fragmento(f[:9]), float(f[9])) for f in filas]
@@ -178,27 +178,30 @@ class PostgresReglas:
             )
         self._c.commit()
 
-    _COLUMNAS = """id, copropiedad_id, documento_id, version_reglamento, tipo, asunto, descripcion,
-                   umbral_porcentaje, estado, origen, observaciones, cita, revisor, revisado_en,
-                   comentario_revision"""
+    # Consultas constantes (bandit B608): nada de f-strings ni concatenación de SQL.
+    _SQL_OBTENER = """SELECT id, copropiedad_id, documento_id, version_reglamento, tipo, asunto,
+                             descripcion, umbral_porcentaje, estado, origen, observaciones, cita,
+                             revisor, revisado_en, comentario_revision
+                      FROM conocimiento.regla_propia WHERE id = %s"""
+    _SQL_LISTAR = """SELECT id, copropiedad_id, documento_id, version_reglamento, tipo, asunto,
+                            descripcion, umbral_porcentaje, estado, origen, observaciones, cita,
+                            revisor, revisado_en, comentario_revision
+                     FROM conocimiento.regla_propia
+                     WHERE copropiedad_id = %s
+                       AND (%s::text IS NULL OR version_reglamento = %s)
+                       AND (%s::text IS NULL OR estado = %s)"""
 
     def obtener(self, regla_id: str) -> ReglaPropia | None:
         with self._c.cursor() as cur:
-            cur.execute(f"SELECT {self._COLUMNAS} FROM conocimiento.regla_propia WHERE id = %s", (regla_id,))
+            cur.execute(self._SQL_OBTENER, (regla_id,))
             f = cur.fetchone()
         return self._regla(f) if f else None
 
     def listar(self, copropiedad_id, version_reglamento=None, estado: EstadoRegla | None = None):
-        sql = f"SELECT {self._COLUMNAS} FROM conocimiento.regla_propia WHERE copropiedad_id = %s"
-        params: list = [copropiedad_id]
-        if version_reglamento is not None:
-            sql += " AND version_reglamento = %s"
-            params.append(version_reglamento)
-        if estado is not None:
-            sql += " AND estado = %s"
-            params.append(estado.value)
+        valor_estado = estado.value if estado is not None else None
+        params = (copropiedad_id, version_reglamento, version_reglamento, valor_estado, valor_estado)
         with self._c.cursor() as cur:
-            cur.execute(sql, params)
+            cur.execute(self._SQL_LISTAR, params)
             return [self._regla(f) for f in cur.fetchall()]
 
     @staticmethod

@@ -2,6 +2,8 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 
 const BASE_URL = __ENV.BASE_URL || "http://localhost:8000";
+// V8: /ops/llm/caos está cerrado por defecto. Ejecutar con -e OPS_TOKEN=<ASAMBLEA_OPS_TOKEN>.
+const OPS = { headers: { "X-Ops-Token": __ENV.OPS_TOKEN || "" } };
 
 export const options = {
   vus: 5,
@@ -13,7 +15,7 @@ export const options = {
 };
 
 export function setup() {
-  http.post(`${BASE_URL}/ops/llm/caos?caido=true`);
+  http.post(`${BASE_URL}/ops/llm/caos?caido=true`, null, OPS);
 }
 
 export default function () {
@@ -32,5 +34,5 @@ export default function () {
 }
 
 export function teardown() {
-  http.post(`${BASE_URL}/ops/llm/caos?caido=false`);
+  http.post(`${BASE_URL}/ops/llm/caos?caido=false`, null, OPS);
 }
