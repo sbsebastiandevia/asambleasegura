@@ -1,0 +1,98 @@
+Proyecto
+
+Entregable 3- Fundamentos de Ingeniería de Software asistida por IA
+
+2026-II
+
+1. Objetivos
+Consolidar el prototipo funcional de la Entrega 2 mediante una estrategia formal de verificación,
+validación y aseguramiento de calidad.
+2. Pruebas de Software y Evaluación del Proceso Asistido por IA (Evals y Graders)
+El equipo debe validar tanto el comportamiento del sistema construido como la confiabilidad de sus
+propios flujos de generación asistida por IA.
+● Qué deben entregar:
+○ Suite de Pruebas Automatizadas del Sistema: Pruebas unitarias, de integración y de
+contrato/API generadas con IA que verifiquen los escenarios Gherkin (BDD) y metas de
+rendimiento de la Entrega 1, alcanzando al menos el 80% de cobertura sobre la lógica
+de negocio.
+○ Dataset de Evaluación del Proceso (Golden Dataset de Tareas de Ingeniería): Conjunto
+de al menos 20 tareas representativas de desarrollo y mantenimiento sobre su propio
+sistema (ej. agregar una regla de negocio, corregir un defecto, generar pruebas para casos
+borde o refactorizar un módulo) con sus criterios de aceptación exactos.
+○ Implementación de Graders (Jueces Automáticos sobre Artefactos Generados):
+Construcción de un pipeline automatizado con al menos dos (2) tipos de Graders para
+evaluar el código y las pruebas que produce la IA antes de integrarlos al repositorio:
+■ Grader Determinista / Basado en Reglas y Código: Ejecución automática de
+compilación, linters, verificación de arquitectura por capas, pruebas unitarias y
+cumplimiento de esquemas/contratos.
+■ LLM-as-a-Judge (Juez Basado en Modelo): Evaluación mediante rúbrica explícita
+(escala definida, ej. 1 a 5 o Pass/Fail) para auditar calidad de código, legibilidad,
+cobertura real de casos borde en las pruebas generadas y detección de "pruebas
+engañosas" (mocks triviales o aserciones vacías), calibrado frente a revisiones
+humanas del equipo.
+
+3. Seguridad del Código Generado por IA y Análisis de Vulnerabilidades
+El código generado por modelos de lenguaje suele introducir fallos de seguridad sutiles, configuraciones
+por defecto inseguras o dependencias inexistentes/comprometidas. El equipo debe auditar su sistema y
+endurecerlo frente a ataques reales.
+● Qué deben entregar:
+○ Modelado de Amenazas del Sistema (STRIDE / OWASP Top 10): Identificación de al
+menos 4 vectores de ataque críticos aplicables a su arquitectura y dominio en Colombia
+(ej. inyección SQL/NoSQL, fallos de autenticación y control de acceso roto, exposición de
+datos sensibles/secretos en código o logs, o uso de dependencias vulnerables/alucinadas
+por la IA).
+○ Pruebas de Seguridad Automatizadas: Batería de al menos 15 pruebas negativas / de
+penetración automatizadas (ej. Intentos de escalamiento de privilegios, inyección de
+datos maliciosos, manipulación de parámetros de API ejecutadas contra el sistema,
+demostrando el comportamiento antes y después de aplicar los controles. Estas pruebas
+se realizarán utilizando agentes de AI
+4. Control sobre la IA (Skills y Revisión Humana)
+● Qué deben entregar:
+○ Skills de Verificación, Evals y Seguridad: Crear al menos dos (2) Skills nuevas enfocadas
+en generación de pruebas de casos borde, evaluación de calidad de código con rúbricas o
+auditoría de seguridad en código generado (distintas a las de las Entregas 1 y 2).
+○ Informe de Revisión Humana: Documentar con ejemplos reales qué defectos ocultos,
+pruebas falsas (false positives) o brechas de seguridad generó la IA durante esta etapa y
+cómo el equipo intervino para corregirlos.
+
+5. Entrega, Artefactos y Sustentación
+5.1. Informe Técnico Consolidado (grupo-X-e3.pdf)
+Un único documento PDF llamado grupo-X-e3.pdf con un máximo estricto de 25 páginas (todo lo que
+pase de la página 25 no se calificará) y con estas 6 secciones exactas:
+1. Equipo y Roles: Número de grupo (Grupo 01, Grupo 02, ...), nombres completos, correos
+institucionales y qué componente de pruebas, evals o seguridad lideró cada integrante.
+2. Resumen de Evolución y Estado Final del Sistema: Nombre del proyecto, ajustes realizados
+sobre el prototipo de la Entrega 2 y enlace directo al repositorio Git en la rama entregable-3 y tag
+v1.0.0.
+3. Estrategia de Pruebas y Pipeline de Evals del Desarrollo: Reporte de cobertura de código, diseño
+del Golden Dataset de tareas, funcionamiento de los Graders (determinista y LLM-as-a-Judge) y
+tabla con los resultados cuantitativos obtenidos (tasa de aprobación de artefactos, cumplimiento
+de métricas P95/P99 y calibración humano vs. juez).
+4. Modelado de Amenazas y Seguridad del Código Generado: Análisis de los ≥ 4 vectores de
+riesgo identificados, hallazgos de seguridad encontrados en el código generado por IA,
+remediaciones implementadas y tabla de resultados de las ≥ 15 pruebas negativas de seguridad
+(antes vs. después).
+
+5. Construcción Asistida por IA y Revisión Humana: Explicación de las ≥ 2 Skills nuevas de
+calidad/seguridad y reporte de las pruebas engañosas o vulnerabilidades generadas por la IA que
+fueron detectadas y corregidas por el equipo.
+6. Balance Final, Limitaciones de la IA y Lecciones Aprendidas: Evaluación crítica del ciclo
+completo (Entregas 1, 2 y 3) construyendo un sistema de software tradicional 100% con código
+generado por IA: dónde aportó mayor velocidad, dónde introdujo deuda técnica o riesgos ocultos
+y qué prácticas recomienda el equipo para ingeniería de software profesional.
+5.2. Repositorio Git Público (Rama entregable-3 / Tag v1.0.0)
+Enlace directo al repositorio público con una rama llamada exactamente entregable-3 y el release/tag
+v1.0.0. Debe contener:
+● Todo el código fuente actualizado y ejecutable mediante un único comando (docker-compose up
+o script equivalente documentado).
+● Carpeta /tests con toda la suite de pruebas unitarias, integración y seguridad negativa.
+● Carpeta /evals con el Golden Dataset de tareas de ingeniería, los scripts/rúbricas de los Graders y
+los reportes de ejecución generados.
+● Carpeta /skills actualizada con las ≥ 2 Skills nuevas de calidad/seguridad y el registro de revisión
+humana.
+● README.md actualizado con instrucciones paso a paso para levantar el sistema, correr las
+pruebas de software/seguridad y ejecutar el pipeline de Evals.
+5.3. Formato, Sustentación y Fecha Límite
+● Entrega en plataforma: Martes, 15 de diciembre de 2026, antes de las 23:59 (COT) por Google
+Classroom (solo un integrante realiza el envío adjuntando grupo-X-e3.pdf y la URL del
+repositorio).
