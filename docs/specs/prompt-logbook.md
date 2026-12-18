@@ -2,7 +2,7 @@
 
 Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el dominio y las especificaciones. Cada entrada dice qué técnica usé, el prompt inicial, la respuesta, qué falló y cómo lo refiné.
 
-**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz. **E-21 a E-23:** Juan David Gonzalez Munoz (Entregable 3).
+**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz. **E-21 a E-23:** Juan David Gonzalez Munoz (Entregable 3). **E-24 a E-28 (Entregable 3, seguridad):** Ricardo Santamaría.
 
 ## 1. Herramientas y configuración
 
@@ -15,6 +15,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | IA (Ricardo, Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-12 a E-17 |
 | IA (Juan David, Entrega 2) | **Cursor (Grok).** Entradas E-18 a E-20 |
 | IA (Juan David, Entrega 3) | **Cursor (Grok).** Entradas E-21 a E-23 |
+| IA (Ricardo, Entrega 3) | **Claude Code** (Anthropic), con ejecución local de pytest, bandit, pip-audit y gitleaks. Entradas E-24 a E-28 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 
@@ -41,6 +42,11 @@ Resumen de técnicas por entrada:
 | E-15 | Spec-Driven Prompting | Ricardo Santamaría |
 | E-16 | Spec-Driven Prompting (auditoría contra la guía del equipo) + verificación por mutaciones | Ricardo Santamaría |
 | E-17 | Revisión de código guiada por hallazgos + pruebas de regresión | Ricardo Santamaría |
+| E-24 | Role Prompting (analista de seguridad) + Grounding en el código + STRIDE/OWASP | Ricardo Santamaría |
+| E-25 | Generación adversarial de pruebas (test-first, «deben fallar antes») | Ricardo Santamaría |
+| E-26 | Tool Use (bandit, pip-audit, gitleaks) + remediación guiada por hallazgos | Ricardo Santamaría |
+| E-27 | Constraint-Based Prompting (remediación mínima sin romper contratos) | Ricardo Santamaría |
+| E-28 | Revisión adversarial independiente + test-first sobre los hallazgos | Ricardo Santamaría |
 
 ### E-01 · Elegir el problema
 - **Técnica:** *Tool Use / Grounding* + *Role Prompting con restricciones* — búsqueda web filtrada por la rúbrica (problema colombiano, sin solución pública equivalente), pidiendo que descarte las ideas que ya tienen competidores.
@@ -236,6 +242,47 @@ Resumen de técnicas por entrada:
 - **Qué falló / riesgo:** los scripts k6 no miden lo que dicen los NFR (RH-S4); nfr02 cuenta los 409 como fallos (RH-S5); nfr06 usa una pregunta sin fundamento y nunca llega al LLM (RH-S6). Los tiempos son de un LLM simulado y no sirven como evidencia de NFR-03.
 - **Cómo lo refiné:** se contaron los estados HTTP en el log de la API (1 × 201 y 300 × 409 en la auditoría) y se probó a mano el modo caos con una pregunta con fundamento (`degradada=true`). Los resultados originales quedan como evidencia.
 - **Segunda ronda (decisión del grupo: corregir):** se reescribieron los scripts (`tests/load/lib/asamblea.js`) con el endpoint, la carga y la duración de `requisitos.md`, se validaron con pruebas de humo de 20 s y se corrieron completos. La corrida de 10 min de nfr01 destapó un defecto de concurrencia en el store en memoria (RH-S7). Se reprodujo con una prueba unitaria antes de tocar el código, se corrigió y se repitió toda la carga. La tabla final de la sección 3.4.2 la genera un script (`as_k6report.py`) desde los JSON de k6, para no copiar cifras a mano.
+- **Integración con Rol C:** al subir, `origin/entregable-3` ya tenía la seguridad E3 (PR #3). Se integró con un merge, sin reescribir historia. Los únicos conflictos fueron `nfr02_auditoria.js` y `nfr06_chaos_llm.js`: se conservó el diseño de una asamblea por iteración y se agregaron las cabeceras `X-Copropiedad-Id` y `X-Ops-Token` en `lib/asamblea.js`. Sobre la rama integrada pasan 229 pruebas, incluidas las 67 de seguridad. Un commit automático con la tabla incompleta (el orquestador terminó antes de tiempo) se deshizo antes de subir; ahora el orquestador solo hace commit si existen los cuatro JSON nuevos.
+
+### E-24 · Modelado de amenazas del prototipo (Entrega 3)
+- **Herramienta:** Claude Code.
+- **Técnica:** *Role Prompting* (analista de seguridad de aplicaciones) + *Grounding* obligatorio en el código: cada amenaza debe citar el archivo y la función donde aplica, sin ejemplos inventados.
+- **Prompt (síntesis técnica):** aplicar STRIDE a las fronteras API → aplicación → datos → LLM, clasificar con OWASP Top 10 2021 y OWASP LLM Top 10, y documentar al menos cuatro vectores (inyección SQL, IDOR entre copropiedades, secretos, dependencias alucinadas), partiendo de los hallazgos ya registrados R-02 y R-08.
+- **Respuesta:** 8 vectores en `docs/specs/sdd/05-modelado-amenazas.md`, con diagrama de fronteras de confianza, severidad justificada, controles y supuestos.
+- **Qué falló:** la guía del equipo proponía buscar SQLi en endpoints con SQLAlchemy; al leer el código, la API principal aún usa almacenes en memoria y el único SQL ejecutado está en `adapters/rag/repositorios_pgvector.py`.
+- **Cómo lo refiné:** V1 se reenfocó en ese repositorio; se pidió verificar cada afirmación leyendo el código antes de escribirla y se agregó V8 (endpoint `/ops/llm/caos`), que apareció al revisar `app.py`.
+
+### E-25 · Pruebas negativas de seguridad (Entrega 3)
+- **Herramienta:** Claude Code.
+- **Técnica:** generación adversarial *test-first*: las pruebas se escriben contra el modelo de amenazas y se ejecutan sobre el código de la Entrega 2 **antes** de cualquier corrección; una prueba solo se cambia si la prueba misma está mal escrita.
+- **Prompt (síntesis técnica):** generar ≥ 15 pruebas pytest offline y deterministas en `tests/security/` que cubran SQLi (≥ 3), IDOR por UUID (≥ 3), parámetros manipulados, XSS e inyección de prompt, path traversal, secretos y dependencias; formalizar como regresión las protecciones existentes (R-02, R-08, R-15).
+- **Respuesta:** 27 pruebas con 50 casos; antes de las remediaciones fallaron 22 (`rol-c-e3-security-antes.txt`).
+- **Qué falló:** el detector estático de SQL marcó como inyección un `CheckConstraint` de DDL con una constante (`adapters/db/models.py`); era un falso positivo de la prueba (R-19).
+- **Cómo lo refiné:** el detector se limitó a sentencias DML/consultas; se documentó en la revisión humana.
+
+### E-26 · Análisis estático, de dependencias y de secretos (Entrega 3)
+- **Herramienta:** Claude Code ejecutando bandit 1.9.4, pip-audit 2.10.1 y gitleaks 8.30.1.
+- **Técnica:** *Tool Use* + remediación guiada por hallazgos: cada hallazgo se clasifica como explotable, patrón inseguro o falso positivo antes de corregirlo.
+- **Prompt (síntesis técnica):** correr bandit sobre `src/`, pip-audit sobre el *lockfile* exportado y gitleaks sobre el historial; guardar las salidas como evidencia y proponer una corrección para cada hallazgo, sin suprimirlo salvo que se justifique.
+- **Respuesta:** bandit, 5 hallazgos (B608 ×3, B324, B310); pip-audit, 0; gitleaks, 0.
+- **Qué falló:** los tres B608 interpolaban constantes, así que no eran explotables; suprimirlos habría sido lo fácil, pero dejaba el patrón inseguro.
+- **Cómo lo refiné:** se corrigió el patrón (SQL constante) en vez de suprimirlo; para B310 se agregó la validación real de la URL contra `URL_BASE` (https) y el `# nosec` documentado solo después. Tras las correcciones, bandit reporta 0.
+
+### E-27 · Remediaciones mínimas (Entrega 3)
+- **Herramienta:** Claude Code.
+- **Técnica:** *Constraint-Based Prompting*: corregir en la capa correcta (borde de la API o adaptador), sin cambiar contratos de respuesta, sin tocar el dominio ni los archivos de otros roles, y sin modificar pruebas existentes.
+- **Prompt (síntesis técnica):** implementar la autorización por copropiedad, la validación de borde (votos, tamaños, nombre de archivo, texto plano), las consultas SQL constantes, el token para el endpoint operativo y las cotas de dependencias; volver a ejecutar las pruebas de seguridad y la suite completa.
+- **Respuesta:** 50/50 pruebas de seguridad; suite completa con 167 pruebas que pasan y 7 omitidas; cobertura del 80 % al 83 %.
+- **Qué falló:** se usó la constante `HTTP_422_UNPROCESSABLE_ENTITY`, que Starlette ya marca como obsoleta; la autorización obligatoria por cabecera habría roto las pruebas de contrato existentes.
+- **Cómo lo refiné:** se usó el código 422 literal; la cabecera quedó opcional, con la limitación documentada en V2 (riesgo residual).
+
+### E-28 · Auditoría independiente del diff y ronda 2 de correcciones (Entrega 3)
+- **Herramienta:** Claude Code. La auditoría la hizo una instancia distinta de la que escribió los controles, sin recibir sus conclusiones.
+- **Técnica:** revisión adversarial independiente (*red team* del propio diff) + *test-first*: cada hallazgo se convierte primero en una prueba que falla con el código auditado.
+- **Prompt (síntesis técnica):** auditar el diff de la ronda 1 buscando controles que se puedan saltar (omitir la cabecera, recursos cuyo dueño no se resuelve, configuración ausente, entradas no ASCII, campos no cubiertos, endpoints sin control); luego volver obligatoria la cabecera, hacer que el control falle cerrado, cerrar `/ops` por defecto, aplicar `TextoPlano` a todos los textos libres y controlar `POST /consultas`.
+- **Respuesta:** 6 hallazgos (A-1 a A-6). 17 casos nuevos fallaron con el código de la ronda 1 y pasan después. Suite: 184 pruebas pasan y 7 se omiten; cobertura del 83 %; bandit 0; pip-audit 0.
+- **Qué falló:** los controles de la ronda 1 pasaban sus 50 pruebas porque todas enviaban la cabecera; la propia IA escribió las pruebas a la medida de su control (prueba engañosa por omisión).
+- **Cómo lo refiné:** se separó quién escribe de quién audita; las pruebas de la ronda 2 cubren al cliente que **no** coopera. Para la cabecera obligatoria se ajustaron 3 archivos de pruebas de otros roles (solo envían la cabecera o declaran la dueña) y los scripts k6 `nfr02` y `nfr06`.
 
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 

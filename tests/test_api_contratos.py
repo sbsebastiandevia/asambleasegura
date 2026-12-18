@@ -84,7 +84,8 @@ def test_error_dominio_se_traduce_a_404(client: TestClient) -> None:
             raise NoEncontrado("copropiedad no existe")
 
     app.dependency_overrides[deps.get_listar_reglas] = _Fake
-    r = client.get(f"/copropiedades/{uuid4()}/reglas")
+    cid = str(uuid4())
+    r = client.get(f"/copropiedades/{cid}/reglas", headers={"X-Copropiedad-Id": cid})
     assert r.status_code == 404
     assert r.json() == {"detail": "copropiedad no existe"}
 
@@ -95,7 +96,11 @@ def test_conflicto_se_traduce_a_409(client: TestClient) -> None:
             raise Conflicto("regla ya resuelta")
 
     app.dependency_overrides[deps.get_confirmar_regla] = _Fake
-    r = client.post(f"/reglas/{uuid4()}/confirmar", json={"confirmada": True})
+    cid = uuid4()
+    app.dependency_overrides[deps.get_resolver_copropiedad_de_regla] = lambda: (lambda _r: cid)
+    r = client.post(
+        f"/reglas/{uuid4()}/confirmar", json={"confirmada": True}, headers={"X-Copropiedad-Id": str(cid)}
+    )
     assert r.status_code == 409
 
 
@@ -131,7 +136,9 @@ def test_informe_exige_cita_en_cada_hallazgo(client: TestClient) -> None:
             )
 
     app.dependency_overrides[deps.get_obtener_informe_auditoria] = _Fake
-    r = client.get(f"/auditorias/{aud_id}")
+    cid = uuid4()
+    app.dependency_overrides[deps.get_copropiedad_de_asamblea] = lambda: (lambda _a: cid)
+    r = client.get(f"/auditorias/{aud_id}", headers={"X-Copropiedad-Id": str(cid)})
     assert r.status_code == 200, r.text
     hallazgos = r.json()["veredictos_por_decision"][0]["hallazgos"]
     assert all(h["cita"] for h in hallazgos)

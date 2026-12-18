@@ -6,6 +6,8 @@ defecto). Copropiedad, asamblea y auditoría siguen en fakes hasta el motor real
 
 from __future__ import annotations
 
+from uuid import UUID
+
 from ...application.ports import (
     CargarReglamento,
     ConfirmarRegla,
@@ -74,3 +76,19 @@ def get_responder_consulta() -> ResponderConsulta:
     bridge = get_conocimiento_bridge()
     bridge.asegurar_ley_corpus()
     return bridge.consultar
+
+
+def get_copropiedad_de_asamblea():
+    """V2/IDOR: puerto ``CopropiedadDeAsamblea`` cableado como los demás casos de uso.
+
+    Devuelve un callable ``asamblea_id -> copropiedad_id | None``; ``None`` hace
+    que el control falle cerrado (404).
+    """
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["copropiedad_de_asamblea"].ejecutar
+    raise NotImplementedError("Caso de uso real no cableado.")
+
+
+def get_resolver_copropiedad_de_regla():
+    """V2/IDOR: devuelve la copropiedad dueña de una regla extraída (None si no existe)."""
+    return get_conocimiento_bridge().copropiedad_de_regla

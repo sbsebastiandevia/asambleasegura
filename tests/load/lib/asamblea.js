@@ -5,6 +5,10 @@ import http from "k6/http";
 
 export const BASE_URL = __ENV.BASE_URL || "http://localhost:8000";
 const JSON_HEADERS = { "Content-Type": "application/json" };
+// V2/IDOR (Rol C): crear y auditar asambleas exige la cabecera de la copropiedad.
+const HEADER_COPROPIEDAD = "X-Copropiedad-Id";
+// V8 (Rol C): /ops/llm/caos está cerrado por defecto. Ejecutar con -e OPS_TOKEN=<ASAMBLEA_OPS_TOKEN>.
+export const OPS_HEADERS = { "X-Ops-Token": __ENV.OPS_TOKEN || "" };
 
 export function crearCopropiedad() {
   const res = http.post(
@@ -70,13 +74,14 @@ function cuerpoCompleto(copropiedadId) {
 export function crearAsamblea(copropiedadId, completa = false) {
   const cuerpo = completa ? cuerpoCompleto(copropiedadId) : cuerpoMinimo(copropiedadId);
   return http.post(`${BASE_URL}/asambleas`, JSON.stringify(cuerpo), {
-    headers: JSON_HEADERS,
+    headers: Object.assign({ [HEADER_COPROPIEDAD]: copropiedadId }, JSON_HEADERS),
     tags: { op: "crear_asamblea" },
   });
 }
 
-export function auditar(asambleaId, tagsExtra = {}) {
+export function auditar(asambleaId, copropiedadId, tagsExtra = {}) {
   return http.post(`${BASE_URL}/asambleas/${asambleaId}/auditoria`, null, {
+    headers: { [HEADER_COPROPIEDAD]: copropiedadId },
     tags: Object.assign({ op: "auditoria" }, tagsExtra),
   });
 }

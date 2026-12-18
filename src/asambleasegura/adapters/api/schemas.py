@@ -13,11 +13,13 @@ invariante.
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from typing import Annotated
 
 from ...application.dto import (
     EstadoRegla,
@@ -33,6 +35,38 @@ COEFICIENTE_TOLERANCIA = Decimal("0.01")
 # Tope de umbral de una regla propia (Ley 675 art. 46): 70 %.
 UMBRAL_MAXIMO = Decimal("70")
 
+# --------------------------------------------------------------------------- #
+# Validación de borde de seguridad (Rol C · E3, vectores V3 y V4)
+# --------------------------------------------------------------------------- #
+# Tope del texto de reglamento: evita agotar extracción/embeddings (DoS).
+MAX_CONTENIDO_REGLAMENTO = 1_000_000
+# Tope de la pregunta RF-09: evita abuso de tokens del LLM.
+MAX_PREGUNTA = 2_000
+_PATRON_MARCADO_ACTIVO = re.compile(
+    r"<\s*/?\s*[a-zA-Z!]|javascript\s*:|data\s*:\s*text/html|\bon[a-z]+\s*=",
+    re.IGNORECASE,
+)
+_PATRON_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _sin_marcado_activo(valor: str) -> str:
+    """V4: rechaza HTML/JS en textos que luego se muestran en informes (XSS almacenado)."""
+    if _PATRON_MARCADO_ACTIVO.search(valor) or _PATRON_CONTROL.search(valor):
+        raise ValueError("El texto no puede contener marcado HTML, scripts ni caracteres de control.")
+    return valor
+
+
+def _nombre_archivo_seguro(valor: str | None) -> str | None:
+    """V3/V5: el nombre de archivo es solo un nombre, nunca una ruta."""
+    if valor is None:
+        return None
+    if "/" in valor or "\\" in valor or ".." in valor or _PATRON_CONTROL.search(valor):
+        raise ValueError("nombre_archivo no puede contener rutas, '..' ni caracteres de control.")
+    return valor
+
+
+TextoPlano = Annotated[str, AfterValidator(_sin_marcado_activo)]
+
 
 class _Modelo(BaseModel):
     """Base común: prohíbe campos extra para que el contrato sea estricto."""
@@ -44,9 +78,9 @@ class _Modelo(BaseModel):
 # RF-01 · Copropiedad
 # --------------------------------------------------------------------------- #
 class PropietarioIn(_Modelo):
-    nombre: str = Field(min_length=1, max_length=255)
-    direccion_notificacion: str | None = Field(default=None, max_length=1000)
-    ref: str | None = Field(
+    nombre: TextoPlano = Field(min_length=1, max_length=255)
+    direccion_notificacion: TextoPlano | None = Field(default=None, max_length=1000)
+    ref: TextoPlano | None = Field(
         default=None,
         max_length=64,
         description="Referencia local del cliente para enlazar unidad ↔ propietario.",
@@ -54,7 +88,7 @@ class PropietarioIn(_Modelo):
 
 
 class UnidadIn(_Modelo):
-    identificador: str = Field(min_length=1, max_length=64)
+    identificador: TextoPlano = Field(min_length=1, max_length=64)
     coeficiente: Decimal = Field(
         gt=Decimal("0"),
         le=Decimal("100"),
@@ -63,11 +97,11 @@ class UnidadIn(_Modelo):
         description="Coeficiente de copropiedad en porcentaje (0 < x ≤ 100).",
     )
     en_mora: bool = False
-    propietario_ref: str | None = Field(default=None, max_length=64)
+    propietario_ref: TextoPlano | None = Field(default=None, max_length=64)
 
 
 class CopropiedadIn(_Modelo):
-    nombre: str = Field(min_length=1, max_length=255)
+    nombre: TextoPlano = Field(min_length=1, max_length=255)
     unidades: list[UnidadIn] = Field(min_length=1)
     propietarios: list[PropietarioIn] = Field(default_factory=list)
 
@@ -94,11 +128,15 @@ class CopropiedadOut(_Modelo):
 # RF-02 · Reglamento y reglas
 # --------------------------------------------------------------------------- #
 class ReglamentoIn(_Modelo):
-    contenido: str = Field(
+    # V4: el HTML activo se rechaza antes de extraer reglas y citas.
+    contenido: TextoPlano = Field(
         min_length=1,
+        max_length=MAX_CONTENIDO_REGLAMENTO,
         description="Texto del reglamento o referencia al objeto almacenado.",
     )
-    nombre_archivo: str | None = Field(default=None, max_length=255)
+    nombre_archivo: Annotated[str | None, AfterValidator(_nombre_archivo_seguro)] = Field(
+        default=None, max_length=255
+    )
 
 
 class ReglamentoOut(_Modelo):
@@ -123,7 +161,7 @@ class ConfirmarReglaIn(_Modelo):
     confirmada: bool = Field(
         description="True confirma la regla; False la rechaza (humano en el circuito)."
     )
-    revisor: str | None = Field(default=None, max_length=255)
+    revisor: TextoPlano | None = Field(default=None, max_length=255)
 
 
 # --------------------------------------------------------------------------- #
@@ -131,7 +169,7 @@ class ConfirmarReglaIn(_Modelo):
 # --------------------------------------------------------------------------- #
 class ConvocatoriaIn(_Modelo):
     fecha_envio: date
-    orden_del_dia: str | None = None
+    orden_del_dia: TextoPlano | None = Field(default=None, max_length=10_000)
     segunda_convocatoria: bool = False
 
 
@@ -141,7 +179,7 @@ class AsistenteIn(_Modelo):
 
 
 class VotacionIn(_Modelo):
-    decision: str = Field(min_length=1)
+    decision: TextoPlano = Field(min_length=1, max_length=500)
     coeficientes_a_favor: Decimal = Field(
         ge=Decimal("0"), le=Decimal("100"), max_digits=7, decimal_places=4
     )
@@ -158,10 +196,18 @@ class VotacionIn(_Modelo):
         description="True si la decisión está entre las del art. 46 (mayoría 70 %).",
     )
 
+    @model_validator(mode="after")
+    def _votos_no_superan_cien(self) -> "VotacionIn":
+        """V3: a favor + en contra + abstención no puede superar el 100 % de coeficientes."""
+        total = self.coeficientes_a_favor + self.coeficientes_en_contra + self.coeficientes_abstencion
+        if total > SUMA_COEFICIENTES_OBJETIVO + COEFICIENTE_TOLERANCIA:
+            raise ValueError(f"Los votos suman {total} %, más del 100 % de los coeficientes.")
+        return self
+
 
 class ActaIn(_Modelo):
     fecha_publicacion: date | None = None
-    contenido: str | None = None
+    contenido: TextoPlano | None = Field(default=None, max_length=MAX_CONTENIDO_REGLAMENTO)
     firmas: dict | None = None
 
 
@@ -225,7 +271,7 @@ class InformeAuditoriaOut(_Modelo):
 # RF-09 · Consulta RAG
 # --------------------------------------------------------------------------- #
 class ConsultaIn(_Modelo):
-    pregunta: str = Field(min_length=1)
+    pregunta: TextoPlano = Field(min_length=1, max_length=MAX_PREGUNTA)
     copropiedad_id: UUID | None = None
 
 

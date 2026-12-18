@@ -6,6 +6,7 @@
  * calificada, y acta) y la audita una sola vez. Antes el script repetía la
  * auditoría sobre la misma asamblea: la API respondía 409 y no se medía el motor
  * (revision-humana.md RH-S5). Los umbrales se aplican solo a la auditoría.
+ * La cabecera X-Copropiedad-Id (V2/IDOR, Rol C) la envían las utilidades de lib/.
  *
  *   k6 run tests/load/nfr02_auditoria.js                    # 10 min (NFR)
  *   k6 run -e DURATION=30s tests/load/nfr02_auditoria.js    # humo
@@ -39,7 +40,7 @@ export function setup() {
 export default function (data) {
   const a = crearAsamblea(data.copropiedadId, true);
   if (!check(a, { "asamblea 201": (r) => r.status === 201 })) return;
-  const res = auditar(a.json("id"));
+  const res = auditar(a.json("id"), data.copropiedadId);
   check(res, {
     "auditoria 201": (r) => r.status === 201,
     "informe completo y citado": (r) => {

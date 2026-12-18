@@ -1,5 +1,5 @@
 $ python skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura 
-Archivos analizados: 62 (en capas: 61) | Violaciones: 0 | Advertencias: 0
+Archivos analizados: 63 (en capas: 62) | Violaciones: 0 | Advertencias: 0
 RESULTADO: OK
 EXIT 0 
  

@@ -17,7 +17,7 @@ Cada iteración crea su propia asamblea: auditar dos veces la misma devuelve 409
 k6 run tests/load/nfr01_motor.js
 k6 run tests/load/nfr02_auditoria.js
 k6 run tests/load/nfr04_throughput.js
-k6 run tests/load/nfr06_chaos_llm.js
+k6 run -e OPS_TOKEN=$ASAMBLEA_OPS_TOKEN tests/load/nfr06_chaos_llm.js  # /ops/llm/caos exige X-Ops-Token
 
 # Humo rápido (cualquier script)
 k6 run -e DURATION=30s tests/load/nfr01_motor.js
@@ -31,6 +31,9 @@ Variables:
 
 - `BASE_URL` (default `http://localhost:8000`)
 - `DURATION` (default: la duración del NFR)
+- `OPS_TOKEN` (solo nfr06): valor de `ASAMBLEA_OPS_TOKEN` en la API, para `/ops/llm/caos`
+
+Crear y auditar asambleas exige la cabecera `X-Copropiedad-Id` (V2/IDOR); la envían las utilidades de `lib/asamblea.js`.
 
 Conviene reiniciar la API entre scripts: el modo con fakes guarda asambleas y auditorías en memoria.
 

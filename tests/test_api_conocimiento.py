@@ -18,6 +18,8 @@ def test_flujo_reglamento_reglas_consulta(client: TestClient) -> None:
     )
     assert cop.status_code == 201, cop.text
     cid = cop.json()["id"]
+    # V2/IDOR: toda operación sobre la copropiedad declara quién la pide.
+    client.headers["X-Copropiedad-Id"] = cid
 
     reg = client.post(
         f"/copropiedades/{cid}/reglamento",

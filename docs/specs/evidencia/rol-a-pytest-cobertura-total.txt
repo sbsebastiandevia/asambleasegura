@@ -1,7 +1,8 @@
 $ pytest -m "not postgres and not gemini" --cov=src/asambleasegura --cov-report=term-missing 
-.................ss..................................................... [ 43%]
-........................................................................ [ 87%]
-....................                                                     [100%]
+.................ss..................................................... [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+...............                                                          [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fastapi\testclient.py:1
   C:\Users\Usuario\Downloads\Diplomado Devops IA\asambleasegura\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -15,20 +16,21 @@ Name                                                                            
 src\asambleasegura\__init__.py                                                        0      0      0      0   100%
 src\asambleasegura\adapters\__init__.py                                               0      0      0      0   100%
 src\asambleasegura\adapters\api\__init__.py                                           0      0      0      0   100%
-src\asambleasegura\adapters\api\app.py                                               33      0      0      0   100%
-src\asambleasegura\adapters\api\conocimiento_bridge.py                              168     25     28      7    81%   50, 110-113, 152-156, 158, 164-172, 181-184, 206, 238, 299
+src\asambleasegura\adapters\api\app.py                                               42      0      6      0   100%
+src\asambleasegura\adapters\api\autorizacion.py                                      22      0      6      0   100%
+src\asambleasegura\adapters\api\conocimiento_bridge.py                              180     19     36     10    85%   50, 110-113, 152-156, 158, 164, 168, 171-172, 206, 236->241, 237->236, 242, 253, 314
 src\asambleasegura\adapters\api\conocimiento_normativo_referencia.py                 85      7      2      0    92%   110, 123-128
-src\asambleasegura\adapters\api\dependencies.py                                      38      4      8      4    83%   40, 58, 64, 70
+src\asambleasegura\adapters\api\dependencies.py                                      45      5     10      5    82%   42, 60, 66, 72, 89
 src\asambleasegura\adapters\api\errors.py                                            14      1      4      1    89%   31
 src\asambleasegura\adapters\api\logging_middleware.py                                25      4      0      0    84%   26-35
 src\asambleasegura\adapters\api\mappers.py                                           28      0      0      0   100%
 src\asambleasegura\adapters\api\routers\__init__.py                                   6      0      0      0   100%
-src\asambleasegura\adapters\api\routers\asambleas.py                                 17      0      0      0   100%
-src\asambleasegura\adapters\api\routers\auditorias.py                                12      0      0      0   100%
-src\asambleasegura\adapters\api\routers\consultas.py                                 11      0      0      0   100%
-src\asambleasegura\adapters\api\routers\copropiedades.py                             21      0      0      0   100%
-src\asambleasegura\adapters\api\routers\reglas.py                                    12      0      0      0   100%
-src\asambleasegura\adapters\api\schemas.py                                          124      0      2      0   100%
+src\asambleasegura\adapters\api\routers\asambleas.py                                 20      0      0      0   100%
+src\asambleasegura\adapters\api\routers\auditorias.py                                14      0      0      0   100%
+src\asambleasegura\adapters\api\routers\consultas.py                                 17      0      4      0   100%
+src\asambleasegura\adapters\api\routers\copropiedades.py                             24      0      0      0   100%
+src\asambleasegura\adapters\api\routers\reglas.py                                    14      0      0      0   100%
+src\asambleasegura\adapters\api\schemas.py                                          147      1     10      1    99%   62
 src\asambleasegura\adapters\api\settings.py                                          16      0      0      0   100%
 src\asambleasegura\adapters\composicion_conocimiento.py                              71     11     16      5    79%   53, 57-59, 65-67, 90-96, 118->124
 src\asambleasegura\adapters\db\__init__.py                                            0      0      0      0   100%
@@ -37,20 +39,20 @@ src\asambleasegura\adapters\fakes\__init__.py                                   
 src\asambleasegura\adapters\fakes\llm.py                                             17     10      8      0    28%   18-52
 src\asambleasegura\adapters\fakes\motor.py                                           12      0      0      0   100%
 src\asambleasegura\adapters\fakes\store.py                                           48      3      0      0    94%   70-71, 74
-src\asambleasegura\adapters\fakes\use_cases.py                                      165     56     40      6    60%   76-91, 99-143, 151-153, 161-175, 184, 236, 247-250, 300-311, 333->337, 346, 385, 395-404
+src\asambleasegura\adapters\fakes\use_cases.py                                      171     55     40      5    62%   76-91, 99-143, 151-153, 161-175, 184, 236, 247-250, 300-311, 333->337, 346, 395-404
 src\asambleasegura\adapters\llm\__init__.py                                           0      0      0      0   100%
 src\asambleasegura\adapters\llm\fake_llm.py                                          88      1     28      1    98%   129
-src\asambleasegura\adapters\llm\gemini.py                                            42     10      2      0    77%   26-38
+src\asambleasegura\adapters\llm\gemini.py                                            44     12      4      0    71%   27-41
 src\asambleasegura\adapters\llm\resiliencia.py                                       77      3      4      0    96%   80-82
 src\asambleasegura\adapters\rag\__init__.py                                           0      0      0      0   100%
 src\asambleasegura\adapters\rag\embeddings_locales.py                                26      0      2      0   100%
 src\asambleasegura\adapters\rag\repositorios_memoria.py                              61      3     10      1    94%   65-66, 76
-src\asambleasegura\adapters\rag\repositorios_pgvector.py                            101    101     14      0     0%   6-213
+src\asambleasegura\adapters\rag\repositorios_pgvector.py                             95     55     10      0    38%   30, 34-36, 41, 44-53, 56-62, 65-76, 81-116, 121-132, 135-143, 147, 159-179, 209-216
 src\asambleasegura\application\__init__.py                                            0      0      0      0   100%
 src\asambleasegura\application\conocimiento_normativo\__init__.py                     0      0      0      0   100%
 src\asambleasegura\application\conocimiento_normativo\consultar_normativa.py        126      7     32      3    94%   103-104, 169, 219, 222-223, 252
 src\asambleasegura\application\conocimiento_normativo\contenido_no_confiable.py      28      0      4      0   100%
-src\asambleasegura\application\conocimiento_normativo\extraer_reglas.py             120     16     28      3    87%   80, 86-88, 150, 162-163, 178-179, 186-188, 217-219, 233
+src\asambleasegura\application\conocimiento_normativo\extraer_reglas.py             120     16     28      3    87%   80, 86-88, 150, 162-163, 178-179, 186-188, 219-221, 235
 src\asambleasegura\application\conocimiento_normativo\indexar_documento.py           25      1      2      1    93%   35
 src\asambleasegura\application\conocimiento_normativo\lenguaje_publicado.py          43      0      4      0   100%
 src\asambleasegura\application\conocimiento_normativo\privacidad.py                  58      1     12      1    97%   87
@@ -58,7 +60,7 @@ src\asambleasegura\application\conocimiento_normativo\respuestas_llm.py         
 src\asambleasegura\application\conocimiento_normativo\revisar_reglas.py              30      1      4      0    97%   22
 src\asambleasegura\application\dto.py                                               149      0      0      0   100%
 src\asambleasegura\application\exceptions.py                                          5      0      0      0   100%
-src\asambleasegura\application\ports.py                                              20      0      0      0   100%
+src\asambleasegura\application\ports.py                                              22      0      0      0   100%
 src\asambleasegura\domain\__init__.py                                                 0      0      0      0   100%
 src\asambleasegura\domain\auditoria\__init__.py                                       6      0      0      0   100%
 src\asambleasegura\domain\auditoria\calendario.py                                    31      0     12      0   100%
@@ -73,8 +75,8 @@ src\asambleasegura\domain\conocimiento_normativo\modelos.py                     
 src\asambleasegura\ports\__init__.py                                                  0      0      0      0   100%
 src\asambleasegura\ports\conocimiento_normativo.py                                   36      0      0      0   100%
 -----------------------------------------------------------------------------------------------------------------------------
-TOTAL                                                                              2486    431    332     36    82%
+TOTAL                                                                              2579    382    364     40    84%
 
-Required test coverage of 80.0% reached. Total coverage: 81.65%
-162 passed, 2 skipped, 5 deselected, 1 warning in 19.64s
+Required test coverage of 80.0% reached. Total coverage: 84.10%
+229 passed, 2 skipped, 5 deselected, 1 warning in 22.02s
 EXIT 0 

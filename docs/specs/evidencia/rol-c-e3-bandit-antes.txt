@@ -1,0 +1,87 @@
+# Rol C · E3 · bandit ANTES de las remediaciones
+# Comando: bandit -r src -f txt
+
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.12.10
+Working... ---------------------------------------- 100% 0:00:00
+Run started:2026-12-17 16:04:13.516008+00:00
+
+Test results:
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: src\asambleasegura\adapters\llm\gemini.py:30:13
+29	    try:
+30	        with urllib.request.urlopen(req, timeout=timeout) as resp:
+31	            return json.loads(resp.read().decode("utf-8"))
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: src\asambleasegura\adapters\rag\repositorios_pgvector.py:123:20
+122	            cur.execute(
+123	                f"""SELECT id, documento_id, documento_titulo, tipo, version_documento, huella_documento,
+124	                          articulo, texto, copropiedad_id, 1 - (embedding <=> %s::vector) AS similitud
+125	                   FROM conocimiento.fragmento_normativo
+126	                   WHERE {filtro}
+127	                   ORDER BY embedding <=> %s::vector
+128	                   LIMIT %s""",
+129	                (_vec(vector), copropiedad_id, _vec(vector), k),
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: src\asambleasegura\adapters\rag\repositorios_pgvector.py:187:26
+186	        with self._c.cursor() as cur:
+187	            cur.execute(f"SELECT {self._COLUMNAS} FROM conocimiento.regla_propia WHERE id = %s", (regla_id,))
+188	            f = cur.fetchone()
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: src\asambleasegura\adapters\rag\repositorios_pgvector.py:192:16
+191	    def listar(self, copropiedad_id, version_reglamento=None, estado: EstadoRegla | None = None):
+192	        sql = f"SELECT {self._COLUMNAS} FROM conocimiento.regla_propia WHERE copropiedad_id = %s"
+193	        params: list = [copropiedad_id]
+
+--------------------------------------------------
+>> Issue: [B324:hashlib] Use of weak SHA1 hash for security. Consider usedforsecurity=False
+   Severity: High   Confidence: High
+   CWE: CWE-327 (https://cwe.mitre.org/data/definitions/327.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html
+   Location: src\asambleasegura\application\conocimiento_normativo\extraer_reglas.py:199:19
+198	        estado = EstadoRegla.AMBIGUA if ambigua else EstadoRegla.PENDIENTE
+199	        regla_id = hashlib.sha1(
+200	            f"{reglamento.copropiedad_id}|{reglamento.version}|{fragmento.articulo}|{cita.texto}".encode()
+201	        ).hexdigest()[:16]
+202	        try:
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 4782
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 4
+		High: 1
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 2
+		High: 2
+Files skipped (0):

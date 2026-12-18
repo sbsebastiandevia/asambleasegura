@@ -418,6 +418,17 @@ class FakeResponderConsulta:
             )
 
 
+class FakeCopropiedadDeAsamblea:
+    """V2/IDOR: resuelve el dueño con el mismo almacén que usan los casos de uso."""
+
+    def __init__(self, store: InMemoryStore) -> None:
+        self._store = store
+
+    def ejecutar(self, asamblea_id: UUID) -> UUID | None:
+        asamblea = self._store.asambleas.get(asamblea_id)
+        return asamblea.creada.copropiedad_id if asamblea else None
+
+
 def build_fake_use_cases(
     store: InMemoryStore | None = None,
     llm: FakeLLM | None = None,
@@ -435,4 +446,5 @@ def build_fake_use_cases(
         "ejecutar_auditoria": FakeEjecutarAuditoria(store),
         "obtener_informe": FakeObtenerInforme(store),
         "responder_consulta": FakeResponderConsulta(store, llm),
+        "copropiedad_de_asamblea": FakeCopropiedadDeAsamblea(store),
     }

@@ -4,16 +4,23 @@
  * RAG responde degradado en ≤ 2 s.
  *
  * setup() activa el caos con POST /ops/llm/caos?caido=true y teardown() lo apaga.
- * La pregunta tiene fundamento en el corpus (art. 39 de la Ley 675): con una
- * pregunta sin fundamento el sistema se abstiene antes de llamar al LLM y nunca
- * degrada (revision-humana.md RH-S6). La parte determinista crea y audita una
- * asamblea en cada iteración.
+ * El endpoint está cerrado por defecto (V8, Rol C): ejecutar con
+ * -e OPS_TOKEN=<ASAMBLEA_OPS_TOKEN>. La pregunta tiene fundamento en el corpus
+ * (art. 39 de la Ley 675): con una pregunta sin fundamento el sistema se abstiene
+ * antes de llamar al LLM y nunca degrada (revision-humana.md RH-S6). La parte
+ * determinista crea y audita una asamblea en cada iteración.
  *
- *   k6 run tests/load/nfr06_chaos_llm.js
+ *   k6 run -e OPS_TOKEN=$ASAMBLEA_OPS_TOKEN tests/load/nfr06_chaos_llm.js
  */
 import http from "k6/http";
 import { check, sleep } from "k6";
-import { BASE_URL, auditar, crearAsamblea, crearCopropiedad } from "./lib/asamblea.js";
+import {
+  BASE_URL,
+  OPS_HEADERS,
+  auditar,
+  crearAsamblea,
+  crearCopropiedad,
+} from "./lib/asamblea.js";
 
 const PREGUNTA = "¿Con cuánta antelación se convoca la asamblea ordinaria?";
 
@@ -29,7 +36,10 @@ export const options = {
 };
 
 export function setup() {
-  const caos = http.post(`${BASE_URL}/ops/llm/caos?caido=true`, null, { tags: { op: "setup" } });
+  const caos = http.post(`${BASE_URL}/ops/llm/caos?caido=true`, null, {
+    headers: OPS_HEADERS,
+    tags: { op: "setup" },
+  });
   if (caos.status !== 200 || caos.json("llm_caido") !== true) {
     throw new Error(`No se pudo activar el caos: ${caos.status} ${caos.body}`);
   }
@@ -38,7 +48,7 @@ export function setup() {
 
 export default function (data) {
   const a = crearAsamblea(data.copropiedadId, false);
-  const aud = a.status === 201 ? auditar(a.json("id")) : null;
+  const aud = a.status === 201 ? auditar(a.json("id"), data.copropiedadId) : null;
   check(
     { a, aud },
     {
@@ -63,5 +73,8 @@ export default function (data) {
 }
 
 export function teardown() {
-  http.post(`${BASE_URL}/ops/llm/caos?caido=false`, null, { tags: { op: "setup" } });
+  http.post(`${BASE_URL}/ops/llm/caos?caido=false`, null, {
+    headers: OPS_HEADERS,
+    tags: { op: "setup" },
+  });
 }

@@ -1,7 +1,8 @@
 $ pytest -m "not postgres and not gemini" --cov=src/asambleasegura/domain --cov=src/asambleasegura/application --cov-report=term-missing --cov-fail-under=80 
-.................ss..................................................... [ 43%]
-........................................................................ [ 87%]
-....................                                                     [100%]
+.................ss..................................................... [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+...............                                                          [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fastapi\testclient.py:1
   C:\Users\Usuario\Downloads\Diplomado Devops IA\asambleasegura\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -16,7 +17,7 @@ src\asambleasegura\application\__init__.py                                      
 src\asambleasegura\application\conocimiento_normativo\__init__.py                     0      0      0      0   100%
 src\asambleasegura\application\conocimiento_normativo\consultar_normativa.py        126      7     32      3    94%   103-104, 169, 219, 222-223, 252
 src\asambleasegura\application\conocimiento_normativo\contenido_no_confiable.py      28      0      4      0   100%
-src\asambleasegura\application\conocimiento_normativo\extraer_reglas.py             120     16     28      3    87%   80, 86-88, 150, 162-163, 178-179, 186-188, 217-219, 233
+src\asambleasegura\application\conocimiento_normativo\extraer_reglas.py             120     16     28      3    87%   80, 86-88, 150, 162-163, 178-179, 186-188, 219-221, 235
 src\asambleasegura\application\conocimiento_normativo\indexar_documento.py           25      1      2      1    93%   35
 src\asambleasegura\application\conocimiento_normativo\lenguaje_publicado.py          43      0      4      0   100%
 src\asambleasegura\application\conocimiento_normativo\privacidad.py                  58      1     12      1    97%   87
@@ -24,7 +25,7 @@ src\asambleasegura\application\conocimiento_normativo\respuestas_llm.py         
 src\asambleasegura\application\conocimiento_normativo\revisar_reglas.py              30      1      4      0    97%   22
 src\asambleasegura\application\dto.py                                               149      0      0      0   100%
 src\asambleasegura\application\exceptions.py                                          5      0      0      0   100%
-src\asambleasegura\application\ports.py                                              20      0      0      0   100%
+src\asambleasegura\application\ports.py                                              22      0      0      0   100%
 src\asambleasegura\domain\__init__.py                                                 0      0      0      0   100%
 src\asambleasegura\domain\auditoria\__init__.py                                       6      0      0      0   100%
 src\asambleasegura\domain\auditoria\calendario.py                                    31      0     12      0   100%
@@ -37,8 +38,8 @@ src\asambleasegura\domain\conocimiento_normativo\citas.py                       
 src\asambleasegura\domain\conocimiento_normativo\errores.py                           6      0      0      0   100%
 src\asambleasegura\domain\conocimiento_normativo\modelos.py                         128      2     14      2    97%   138, 184
 -----------------------------------------------------------------------------------------------------------------------------
-TOTAL                                                                               965     29    164     11    96%
+TOTAL                                                                               967     29    164     11    96%
 
 Required test coverage of 80% reached. Total coverage: 96.46%
-162 passed, 2 skipped, 5 deselected, 1 warning in 19.25s
+229 passed, 2 skipped, 5 deselected, 1 warning in 20.89s
 EXIT 0 

@@ -1,0 +1,4 @@
+# Rol C · E3 · pip-audit ANTES (dependencias resueltas en uv.lock)
+# Comando: uv export --no-hashes --all-extras --no-emit-project > req.txt; pip-audit -r req.txt
+
+No known vulnerabilities found

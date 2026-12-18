@@ -50,6 +50,6 @@ function fase() {
 export default function (data) {
   const a = crearAsamblea(data.copropiedadId, false);
   if (!check(a, { "asamblea 201": (r) => r.status === 201 })) return;
-  const res = auditar(a.json("id"), { fase: fase() });
+  const res = auditar(a.json("id"), data.copropiedadId, { fase: fase() });
   check(res, { "auditoria 201": (r) => r.status === 201 });
 }

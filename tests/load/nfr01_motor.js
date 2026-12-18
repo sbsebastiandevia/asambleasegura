@@ -39,6 +39,6 @@ export function setup() {
 export default function (data) {
   const a = crearAsamblea(data.copropiedadId, false);
   if (!check(a, { "asamblea 201": (r) => r.status === 201 })) return;
-  const res = auditar(a.json("id"));
+  const res = auditar(a.json("id"), data.copropiedadId);
   check(res, { "auditoria 201": (r) => r.status === 201 });
 }
